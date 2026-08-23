@@ -108,6 +108,22 @@ final class Trip_PlannerUITests: XCTestCase {
     }
 
     @MainActor
+    func testSettingsSupportEmailIsATappableLink() throws {
+        let app = launchApp(seedScenario: "empty")
+
+        XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Settings"].tap()
+
+        // Scroll to the Support section at the bottom of Settings
+        app.scrollViews.firstMatch.swipeUp()
+        app.scrollViews.firstMatch.swipeUp()
+
+        let emailLink = app.buttons["dave@bald-traveler.com"]
+        XCTAssertTrue(emailLink.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["support@baldtraveler.com"].exists)
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

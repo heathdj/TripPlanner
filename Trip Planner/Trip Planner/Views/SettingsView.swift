@@ -605,7 +605,14 @@ private struct SupportSection: View {
                     .font(.headline)
                     .fontDesign(.rounded)
 
-                LabeledContent("Email", value: appInfo.contactEmail)
+                if let mailURL = URL(string: "mailto:\(appInfo.contactEmail)") {
+                    Link(destination: mailURL) {
+                        Label(appInfo.contactEmail, systemImage: "envelope.fill")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.glass)
+                    .accessibilityHint("Composes a support email")
+                }
 
                 Link(destination: appInfo.privacyURL) {
                     Label("Privacy Policy", systemImage: "hand.raised.fill")
