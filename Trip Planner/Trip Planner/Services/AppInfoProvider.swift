@@ -24,7 +24,7 @@ struct BundleAppInfoProvider: AppInfoProviding {
     init(
         bundle: Bundle = .main,
         contactEmail: String = "dave@bald-traveler.com",
-        privacyURL: URL = URL(string: "https://baldtraveler.com/privacy") ?? URL(filePath: "/privacy")
+        privacyURL: URL = URL(string: "https://bald-traveler.com/the-bald-travelers-trip-planner-privacy-policy/") ?? URL(filePath: "/privacy")
     ) {
         self.bundle = bundle
         self.contactEmail = contactEmail

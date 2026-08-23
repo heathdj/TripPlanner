@@ -1582,7 +1582,7 @@ struct TripPlannerFoundationTests {
     func appInfoProviderDefaultsUseCorrectContactEmail() {
         let provider = BundleAppInfoProvider()
         #expect(provider.appInfo.contactEmail == "dave@bald-traveler.com")
-        #expect(provider.appInfo.privacyURL.absoluteString.isEmpty == false)
+        #expect(provider.appInfo.privacyURL.absoluteString == "https://bald-traveler.com/the-bald-travelers-trip-planner-privacy-policy/")
     }
 
     @MainActor
