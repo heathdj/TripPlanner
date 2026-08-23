@@ -361,7 +361,7 @@ struct TripPlannerFoundationTests {
             "dayNumber": 1,
             "phoneNumber": "+61 2 9250 7111",
             "pointOfInterestCategoryName": "MKPOICategoryTheater",
-            "completionState": "planned"
+            "completionState": "Planned"
         }
         """.data(using: .utf8)!
 
