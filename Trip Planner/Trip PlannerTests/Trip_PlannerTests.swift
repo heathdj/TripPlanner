@@ -1286,6 +1286,50 @@ struct TripPlannerFoundationTests {
         #expect(persistedPlan.title == "Reviewed Santa Fe plan")
     }
 
+    @MainActor
+    @Test("Deleting a closed trip removes the trip and all associated reviewed plans", .bug("https://github.com/heathdj/TripPlanner/issues/96"))
+    func deletingClosedTripRemovesTripAndAssociatedPlans() throws {
+        let storeURL = temporaryStoreURL()
+        try removeStore(at: storeURL)
+        defer { try? removeStore(at: storeURL) }
+
+        let container = try makeContainer(at: storeURL)
+        let context = ModelContext(container)
+
+        let trip = Trip(
+            title: "Cancelled Lisbon",
+            location: "Lisbon",
+            windowStartDate: date(year: 2026, month: 6, day: 1),
+            windowEndDate: date(year: 2026, month: 6, day: 14),
+            durationDays: 5,
+            status: .closed,
+            closedOutcome: .cancelled
+        )
+        let tripID = trip.id
+        let plan = ReviewedTripPlan(tripID: tripID, title: "Lisbon plan", notes: "Notes")
+
+        context.insert(trip)
+        context.insert(plan)
+        try context.save()
+
+        #expect(try context.fetch(FetchDescriptor<Trip>()).count == 1)
+        #expect(try context.fetch(FetchDescriptor<ReviewedTripPlan>()).count == 1)
+
+        let tripDescriptor = FetchDescriptor<Trip>(predicate: #Predicate { $0.id == tripID })
+        let planDescriptor = FetchDescriptor<ReviewedTripPlan>(predicate: #Predicate { $0.tripID == tripID })
+
+        if let trips = try? context.fetch(tripDescriptor) {
+            trips.forEach { context.delete($0) }
+        }
+        if let plans = try? context.fetch(planDescriptor) {
+            plans.forEach { context.delete($0) }
+        }
+        try context.save()
+
+        #expect(try context.fetch(FetchDescriptor<Trip>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<ReviewedTripPlan>()).isEmpty)
+    }
+
     @Test("Travel preferences encode and mutate selected interests")
     func travelPreferencesEncodeAndMutateSelectedInterests() {
         let encoded = TravelPreferencesStorage.encodeInterests([

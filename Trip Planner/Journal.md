@@ -321,6 +321,16 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 - UI test `testNewTripSheetShowsTripNotesNotDeveloperSectionName` — opens the New Trip sheet from an empty dashboard and asserts "Trip Notes" is visible and "Generated Draft Context" is absent.
 - Unit test `tripNotesFieldIsOptional` — documents that the Trip Notes field is optional by verifying a trip can be created with an empty highlight and that no internal strings like "Generated Draft Context" or "Apple Intelligence" appear in the trip data.
 
+### 2026-08-23: Issue #96 — Cancelled Trips Cannot Be Deleted
+
+**Problem:** Once a trip moves to Closed status (cancelled or completed), there was no way to remove it. Cancelled trips in particular clutter the Closed Trips section with no useful path forward.
+
+**Fix:** Added a "Delete Trip" destructive button to `LifecycleSection` in `TripDetailView.swift`, shown only when `trip.status == .closed`. The button follows the existing `pendingAction` / `LifecycleConfirmation` / `confirmationDialog` pattern. A new `.delete` case was added to the `LifecycleConfirmation` enum with a descriptive message that names the trip and warns this cannot be undone. On confirmation, deletion reuses the existing `discardGeneratedTrip()` logic (which removes both the `Trip` and all associated `ReviewedTripPlan` rows from SwiftData) and then calls `dismiss()` to close the detail view.
+
+**Architecture note:** Deletion required a `deleteTrip: () -> Void` callback on `LifecycleSection` so the sub-view could trigger model-context work owned by its parent `TripDetailView`. This keeps SwiftData access in the view that has `@Environment(\.modelContext)`, avoiding environment injection into the private struct.
+
+**Tests added:** Unit test `deletingClosedTripRemovesTripAndAssociatedPlans` creates a closed trip with a reviewed plan, deletes both using the same fetch-and-delete pattern as `discardGeneratedTrip()`, and confirms both SwiftData tables are empty after the save.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.
