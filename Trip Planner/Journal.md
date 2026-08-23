@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-22: Issue #70 — Privacy Policy and Contact Email
+
+**What changed:** Updated the support contact email in `AppInfoProvider.swift` from the placeholder `support@baldtraveler.com` to the real address `dave@bald-traveler.com`. Created `PrivacyPolicy.md` at the repo root covering location use (Near You feature, not stored), SwiftData local-only storage, on-device AI processing, Apple Maps usage, and data deletion. The privacy URL (`https://baldtraveler.com/privacy`) will be confirmed once the policy is published and live. A unit test `appInfoProviderDefaultsUseCorrectContactEmail` pins both the email and the non-empty privacy URL to prevent silent regressions.
+
+**Live URL:** `https://bald-traveler.com/the-bald-travelers-trip-planner-privacy-policy/` — confirmed and set in `AppInfoProvider.swift`. This same URL must be entered in App Store Connect under App Information → Privacy Policy URL before submission.
+
 ### 2026-08-22: Issue #69 — Rename "Generated Draft Context" Section to User-Friendly Copy
 
 **What changed:** The New Trip form had a section labeled "Generated Draft Context" with helper text referencing "Apple Intelligence" by name. Both were developer-facing language that leaked into the production UI.
