@@ -1586,6 +1586,16 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Contact email forms a valid mailto URL", .bug("https://github.com/heathdj/TripPlanner/issues/72"))
+    func contactEmailFormsValidMailtoURL() {
+        let provider = BundleAppInfoProvider()
+        let mailURL = URL(string: "mailto:\(provider.appInfo.contactEmail)")
+        #expect(mailURL != nil)
+        #expect(mailURL?.scheme == "mailto")
+        #expect(mailURL?.absoluteString == "mailto:dave@bald-traveler.com")
+    }
+
+    @MainActor
     @Test("App icon options expose primary and alternate icons", .bug("https://github.com/heathdj/TripPlanner/issues/36"))
     func appIconOptionsExposeConfiguredChoices() {
         let options = AppIconOption.all

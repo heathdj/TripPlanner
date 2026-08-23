@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #72 — Support Email Opens Mail Composer
+
+**What changed:** The support email in Settings was rendered as non-interactive `LabeledContent`, requiring users to manually copy the address. Replaced it with a `Link` using a `mailto:` URL, matching the existing Privacy Policy link pattern. The email now opens the system mail composer on tap.
+
+**Tests added:** Unit test `contactEmailFormsValidMailtoURL` verifies the contact email produces a valid `mailto:` URL with the correct scheme. UI test `testSettingsSupportEmailIsATappableLink` opens the Settings tab, scrolls to the Support section, and confirms the email address is a tappable button element.
+
 ### 2026-08-22: Issue #71 — Verify NSLocationWhenInUseUsageDescription in Info.plist
 
 **Finding:** The code review flagged a missing `Info.plist` file, but no separate file is needed. Xcode 13+ embeds `Info.plist` keys directly in the build target settings via `INFOPLIST_KEY_` prefixes in `project.pbxproj`. `INFOPLIST_KEY_NSLocationWhenInUseUsageDescription` is present in both Debug and Release configurations and its value matches `AppConstants.locationUsageDescription` exactly.
