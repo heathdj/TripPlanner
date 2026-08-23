@@ -1686,6 +1686,37 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Trips require coordinates to appear in Near You grouping", .bug("https://github.com/heathdj/TripPlanner/issues/94"))
+    func tripsRequireCoordinatesToAppearInNearYou() {
+        let userLocation = CLLocation(latitude: 35.9251, longitude: -86.8689)
+        let withCoords = Trip(
+            title: "Franklin TN",
+            location: "Franklin, Tennessee",
+            windowStartDate: date(year: 2026, month: 10, day: 1),
+            windowEndDate: date(year: 2026, month: 10, day: 8),
+            durationDays: 3,
+            latitude: 35.9251,
+            longitude: -86.8689
+        )
+        let withoutCoords = Trip(
+            title: "No coords",
+            location: "Franklin, Tennessee",
+            windowStartDate: date(year: 2026, month: 10, day: 1),
+            windowEndDate: date(year: 2026, month: 10, day: 8),
+            durationDays: 3
+        )
+
+        let groups = TripStore.groupedTrips(
+            [withCoords, withoutCoords],
+            userLocation: userLocation,
+            nearYouDistanceKilometers: 100
+        )
+
+        #expect(groups.nearbyTrips.map(\.trip.id) == [withCoords.id])
+        #expect(groups.openTrips.map(\.id) == [withoutCoords.id])
+    }
+
+    @MainActor
     @Test("Location service initializes without requesting location", .bug("https://github.com/heathdj/TripPlanner/issues/78"))
     func locationServiceInitializesWithoutRequestingLocation() {
         let service = LocationService()

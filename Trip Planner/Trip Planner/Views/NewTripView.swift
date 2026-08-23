@@ -16,6 +16,7 @@ struct NewTripView: View {
     @State private var travelerCount = 1
     @State private var theme = ""
     @State private var destinationSuggestionService: DestinationSuggestionService
+    @State private var destinationCoordinate: CLLocationCoordinate2D?
 
     init(
         defaultDurationDays: Int,
@@ -80,6 +81,7 @@ struct NewTripView: View {
                         .autocorrectionDisabled()
                         .onChange(of: destination) {
                             destinationSuggestionService.updateQuery(destination)
+                            destinationCoordinate = nil
                         }
 
                     if destinationSuggestionService.suggestions.isEmpty == false {
@@ -197,7 +199,9 @@ struct NewTripView: View {
             durationDays: durationDays,
             status: .open,
             highlight: trimmedTheme,
-            travelerCount: travelerCount
+            travelerCount: travelerCount,
+            latitude: destinationCoordinate?.latitude,
+            longitude: destinationCoordinate?.longitude
         )
 
         if hasExactStartDate {
@@ -216,5 +220,9 @@ struct NewTripView: View {
         }
 
         destinationSuggestionService.clearSuggestions()
+
+        Task {
+            destinationCoordinate = await destinationSuggestionService.resolveCoordinate(for: suggestion.displayText)
+        }
     }
 }

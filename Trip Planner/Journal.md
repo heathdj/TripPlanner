@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #94 — New Trips Missing Coordinates — Never Appear in Near You
+
+**What changed:** Trips created via `NewTripView` had no latitude/longitude stored. `DestinationSuggestionService` uses `MKLocalSearchCompleter` which returns text completions only — no coordinates. `selectSuggestion` set the destination text but never resolved or stored a coordinate, so `createTrip()` always passed `latitude: nil, longitude: nil`. `TripStore.distanceMeters` returns `nil` for trips without coordinates, permanently excluding them from Near You. Fix: added `resolveCoordinate(for:)` to `DestinationSuggestionService` — fires a follow-up `MKLocalSearch` when a suggestion is selected. `NewTripView` stores the result in `@State private var destinationCoordinate`, clears it on manual text edits, and passes it to `Trip` at creation time.
+
+**Tests added:** `tripsRequireCoordinatesToAppearInNearYou` verifies that two trips at the same destination — one with coordinates, one without — produce different grouping results.
+
 ### 2026-08-23: Issue #78 — Remove Redundant startUpdatingLocation from LocationService
 
 **What changed:** `requestCurrentLocation()` called both `manager.startUpdatingLocation()` and `manager.requestLocation()` back-to-back. These are two different delivery mechanisms: `startUpdatingLocation` begins continuous delivery (requires explicit `stopUpdatingLocation` to end), while `requestLocation` is a one-shot request that automatically stops on delivery. The combination could cause `didUpdateLocations` to fire from the continuous stream before `requestLocation` delivers, leading to `stopUpdatingLocation` being called early and potentially racing with the one-shot request. Removed `manager.startUpdatingLocation()` — `requestLocation()` is sufficient for the one-shot pattern the service intends.

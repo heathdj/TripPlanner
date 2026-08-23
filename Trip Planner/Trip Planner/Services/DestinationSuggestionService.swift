@@ -85,6 +85,23 @@ final class DestinationSuggestionService: NSObject {
         suggestions = []
         completer.queryFragment = ""
     }
+
+    func resolveCoordinate(for destinationText: String) async -> CLLocationCoordinate2D? {
+        let normalized = destinationText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard normalized.isEmpty == false else { return nil }
+
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = normalized
+        request.resultTypes = .address
+
+        guard let response = try? await MKLocalSearch(request: request).start(),
+              let mapItem = response.mapItems.first
+        else { return nil }
+
+        let coordinate = mapItem.location.coordinate
+        guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
+        return coordinate
+    }
 }
 
 @MainActor
