@@ -1649,6 +1649,32 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Trip Notes field is optional — trip creates with empty theme and no developer copy", .bug("https://github.com/heathdj/TripPlanner/issues/69"))
+    func tripNotesFieldIsOptional() {
+        let tripWithNotes = Trip(
+            title: "Tokyo Trip",
+            location: "Tokyo, Japan",
+            windowStartDate: date(year: 2026, month: 9, day: 1),
+            windowEndDate: date(year: 2026, month: 9, day: 14),
+            durationDays: 7,
+            highlight: "Explore food and culture"
+        )
+        let tripWithoutNotes = Trip(
+            title: "Tokyo Trip",
+            location: "Tokyo, Japan",
+            windowStartDate: date(year: 2026, month: 9, day: 1),
+            windowEndDate: date(year: 2026, month: 9, day: 14),
+            durationDays: 7,
+            highlight: ""
+        )
+
+        #expect(tripWithNotes.highlight == "Explore food and culture")
+        #expect(tripWithoutNotes.highlight.isEmpty)
+        #expect(tripWithoutNotes.highlight != "Generated Draft Context")
+        #expect(!tripWithoutNotes.highlight.contains("Apple Intelligence"))
+    }
+
+    @MainActor
     private func trip(
         title: String,
         startDay: Int,
