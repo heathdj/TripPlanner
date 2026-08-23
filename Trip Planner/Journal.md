@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #75 — Gate Lifecycle Migration Behind AppStorage Flag
+
+**What changed:** `normalizeMigratedLifecycles()` was called inside `.task {}` in `DashboardView`, which runs every time the view appears — causing unnecessary SwiftData writes on every navigation. Added `@AppStorage("didRunLifecycleMigration_v1") private var didRunLifecycleMigration = false` and a wrapper `normalizeMigratedLifecyclesIfNeeded()` that returns early if the flag is already set. `.task` now calls the wrapper. The flag persists across launches so the migration runs exactly once per install.
+
+**Tests added:** `lifecycleMigrationNormalizationIsIdempotent` verifies that calling `TripLifecycleService.normalizeMigratedLifecycle` twice on the same trip leaves status and exact date unchanged — proving the migration is safe to re-run even if the AppStorage flag fails to persist.
+
 ### 2026-08-23: Issue #74 — Remove Legacy TravelSettings from SwiftData Container
 
 **What changed:** `TravelSettings.self` was still registered in the SwiftData model container even though all user preferences migrated to `@AppStorage` (issue #7). Since this is the first App Store submission (no existing users), the removal is safe without a migration path. Changes: removed `TravelSettings.self` from `Trip_PlannerApp.swift` container, removed `seedSettingsIfNeeded` from `TripSeedService` (which was the only thing creating `TravelSettings` rows), removed the `TravelSettings` delete from `resetPersistentModels`, and deleted `TravelSettingsStore.swift` (no longer called). `TravelSettings.swift` is retained — it still provides static constants (`defaultDurationDays`, `defaultWindowLengthDays`, `defaultNearYouDistanceKilometers`) used by views.
