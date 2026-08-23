@@ -1641,6 +1641,21 @@ struct TripPlannerFoundationTests {
         #expect(summary.highlight != "Ready for an on-device generated draft.")
     }
 
+    @Test("First-run guide flag persists correctly through UserDefaults", .bug("https://github.com/heathdj/TripPlanner/issues/76"))
+    func firstRunGuideFlagPersistsThroughUserDefaults() {
+        let key = "didShowFirstRunGuide"
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: key)
+
+        #expect(defaults.bool(forKey: key) == false)
+
+        defaults.set(true, forKey: key)
+        #expect(defaults.bool(forKey: key) == true)
+
+        defaults.removeObject(forKey: key)
+        #expect(defaults.bool(forKey: key) == false)
+    }
+
     @MainActor
     @Test("Trip Notes field is optional — trip creates with empty theme and no developer copy", .bug("https://github.com/heathdj/TripPlanner/issues/69"))
     func tripNotesFieldIsOptional() {

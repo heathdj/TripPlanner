@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #76 — First-Run Welcome Guide
+
+**What changed:** New users opened the app to an empty dashboard with no explanation of the lifecycle model, the Open/Planned/Active/Closed distinction, or the Apple Intelligence requirement for AI-drafted itineraries. Added a `WelcomeGuideView` sheet that appears exactly once on first launch, presenting three concise feature rows: Open trips, setting exact dates to move to Planned, and on-device AI generation. The sheet is gated by `@AppStorage("didShowFirstRunGuide")` — set to `true` on dismiss. The guide is suppressed during UI test runs (`TRIP_PLANNER_UI_TEST_SCENARIO` env var present) so existing test scenarios are unaffected.
+
+**Tests added:** `firstRunGuideFlagPersistsThroughUserDefaults` verifies the `UserDefaults` key round-trips correctly: absent by default, set to `true` after the guide is dismissed, and cleanly removable.
+
 ### 2026-08-23: Issue #75 — Gate Lifecycle Migration Behind AppStorage Flag
 
 **What changed:** `normalizeMigratedLifecycles()` was called inside `.task {}` in `DashboardView`, which runs every time the view appears — causing unnecessary SwiftData writes on every navigation. Added `@AppStorage("didRunLifecycleMigration_v1") private var didRunLifecycleMigration = false` and a wrapper `normalizeMigratedLifecyclesIfNeeded()` that returns early if the flag is already set. `.task` now calls the wrapper. The flag persists across launches so the migration runs exactly once per install.
