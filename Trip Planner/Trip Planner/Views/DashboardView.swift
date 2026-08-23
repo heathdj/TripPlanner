@@ -28,6 +28,7 @@ struct DashboardView: View {
     @State private var didEvaluateLaunchPrompt = false
     @State private var didEvaluateActiveLaunchExperience = false
     @State private var activeLaunchPresentation: ActiveLaunchPresentation?
+    @State private var tripIDPendingDeletion: UUID?
 
     private let columns = [
         GridItem(.adaptive(minimum: 280), spacing: 16)
@@ -147,7 +148,8 @@ struct DashboardView: View {
                                     trips: closedTrips,
                                     columns: columns,
                                     selectTrip: selectTrip,
-                                    requestActivation: requestActivation
+                                    requestActivation: requestActivation,
+                                    deleteTrip: deleteTrip
                                 )
                             }
                         }
@@ -202,14 +204,15 @@ struct DashboardView: View {
                 createTrip(trip)
             }
         }
-        .sheet(item: $presentedTrip) { presentedTrip in
+        .sheet(item: $presentedTrip, onDismiss: deletePendingTripIfNeeded) { presentedTrip in
             TripDetailView(
                 trip: presentedTrip.trip,
                 distanceSummary: distanceSummary(for: presentedTrip.trip),
                 userLocation: locationService.currentLocation,
                 nearYouDistanceKilometers: nearYouDistanceKilometers,
                 startsGeneratingDraftOnAppear: presentedTrip.startsGeneratingDraftOnAppear,
-                generatedTripSaved: saveGeneratedTrip
+                generatedTripSaved: saveGeneratedTrip,
+                onDeleteTrip: { trip in tripIDPendingDeletion = trip.id }
             )
         }
         .sheet(isPresented: $isShowingWelcomeGuide, onDismiss: { didShowFirstRunGuide = true }) {
@@ -478,6 +481,28 @@ struct DashboardView: View {
         tripGroups.nearbyTrips
             .first { $0.trip.id == trip.id }
             .map { distanceUnit.formattedDistance(meters: $0.distanceMeters) }
+    }
+
+    private func deletePendingTripIfNeeded() {
+        guard let tripID = tripIDPendingDeletion else { return }
+        tripIDPendingDeletion = nil
+        deleteTrip(byID: tripID)
+    }
+
+    private func deleteTrip(_ trip: Trip) {
+        deleteTrip(byID: trip.id)
+    }
+
+    private func deleteTrip(byID tripID: UUID) {
+        let tripDescriptor = FetchDescriptor<Trip>(predicate: #Predicate { $0.id == tripID })
+        let planDescriptor = FetchDescriptor<ReviewedTripPlan>(predicate: #Predicate { $0.tripID == tripID })
+        if let trips = try? modelContext.fetch(tripDescriptor) {
+            trips.forEach { modelContext.delete($0) }
+        }
+        if let plans = try? modelContext.fetch(planDescriptor) {
+            plans.forEach { modelContext.delete($0) }
+        }
+        try? modelContext.save()
     }
 }
 
@@ -784,6 +809,7 @@ private struct TripSection: View {
     let columns: [GridItem]
     let selectTrip: (Trip) -> Void
     let requestActivation: (Trip) -> Void
+    var deleteTrip: ((Trip) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -806,7 +832,8 @@ private struct TripSection: View {
                         TripCardButton(
                             trip: trip,
                             selectTrip: selectTrip,
-                            requestActivation: requestActivation
+                            requestActivation: requestActivation,
+                            deleteTrip: deleteTrip
                         )
                     }
                 }
@@ -820,6 +847,7 @@ private struct TripCardButton: View {
     var distanceSummary: String? = nil
     let selectTrip: (Trip) -> Void
     let requestActivation: (Trip) -> Void
+    var deleteTrip: ((Trip) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -834,6 +862,13 @@ private struct TripCardButton: View {
             .buttonStyle(.plain)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityHint("Opens trip details")
+            .contextMenu {
+                if let deleteTrip {
+                    Button("Delete Trip", systemImage: "trash", role: .destructive) {
+                        deleteTrip(trip)
+                    }
+                }
+            }
 
             if canActivate {
                 Button("Make Active", systemImage: "play.fill") {

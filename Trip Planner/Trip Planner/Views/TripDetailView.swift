@@ -28,6 +28,7 @@ struct TripDetailView: View {
     var showsProminentDismissButton = false
     var tripPlanGenerator: any TripPlanGenerating = FoundationModelsTripPlanGenerator()
     var generatedTripSaved: (Trip) -> Void = { _ in }
+    var onDeleteTrip: ((Trip) -> Void)? = nil
 
     private var savedPlan: ReviewedTripPlan? {
         reviewedPlans
@@ -73,7 +74,7 @@ struct TripDetailView: View {
                             activationPromptStateData: $activationPromptStateData,
                             saveTripChanges: saveTripChanges,
                             deleteTrip: {
-                                discardGeneratedTrip()
+                                onDeleteTrip?(trip)
                                 dismiss()
                             }
                         )
