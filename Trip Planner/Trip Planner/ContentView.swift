@@ -14,7 +14,13 @@ struct ContentView: View {
                         try TripSeedService.seedIfNeeded(in: modelContext)
                     }
                 } catch {
-                    assertionFailure("Failed to seed Trip Planner data: \(error.localizedDescription)")
+                    // Seeding is defensive — it short-circuits when data already exists.
+                    // A throw here indicates SwiftData contention or a migration failure.
+                    #if DEBUG
+                    assertionFailure("Seeding failed — investigate before shipping: \(error)")
+                    #else
+                    print("[TripPlanner] Seeding error (non-fatal): \(error)")
+                    #endif
                 }
             }
     }

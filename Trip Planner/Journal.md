@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #73 — Replace assertionFailure in Seeding Error Handler
+
+**What changed:** `ContentView` caught seeding errors with `assertionFailure`, which crashes in debug and silently swallows errors in release builds. Replaced with an explicit `#if DEBUG` block: debug builds still crash to surface bugs during development, while release builds print a console message so the failure is visible without crashing the user's session. A comment documents that seeding is defensive and short-circuits on subsequent launches.
+
+**Tests added:** `seedingIsIdempotentAndDoesNotThrow` calls `seedIfNeeded` twice on the same store and asserts it neither throws nor creates duplicate settings rows — validating the short-circuit claim in the comment.
+
 ### 2026-08-23: Issue #72 — Support Email Opens Mail Composer
 
 **What changed:** The support email in Settings was rendered as non-interactive `LabeledContent`, requiring users to manually copy the address. Replaced it with a `Link` using a `mailto:` URL, matching the existing Privacy Policy link pattern. The email now opens the system mail composer on tap.
