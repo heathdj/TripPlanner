@@ -196,7 +196,7 @@ struct NewTripView: View {
             windowEndDate: windowEndDate,
             durationDays: durationDays,
             status: .open,
-            highlight: trimmedTheme.isEmpty ? "Ready for an on-device generated draft." : trimmedTheme,
+            highlight: trimmedTheme,
             travelerCount: travelerCount
         )
 

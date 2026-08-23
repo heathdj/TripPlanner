@@ -74,6 +74,15 @@ final class Trip_PlannerUITests: XCTestCase {
     }
 
     @MainActor
+    func testTripCardWithNoThemeDoesNotShowInternalDeveloperText() throws {
+        let app = launchApp(seedScenario: "openTripNoTheme")
+
+        XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["UI Test No Theme Trip"].exists)
+        XCTAssertFalse(app.staticTexts["Ready for an on-device generated draft."].exists)
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

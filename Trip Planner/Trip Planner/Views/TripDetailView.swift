@@ -375,10 +375,12 @@ private struct DetailHero: View {
                     .padding(18)
                 }
 
-                Text(trip.highlight)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if trip.highlight.isEmpty == false {
+                    Text(trip.highlight)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
