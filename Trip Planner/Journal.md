@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-22: Issue #71 — Verify NSLocationWhenInUseUsageDescription in Info.plist
+
+**Finding:** The code review flagged a missing `Info.plist` file, but no separate file is needed. Xcode 13+ embeds `Info.plist` keys directly in the build target settings via `INFOPLIST_KEY_` prefixes in `project.pbxproj`. `INFOPLIST_KEY_NSLocationWhenInUseUsageDescription` is present in both Debug and Release configurations and its value matches `AppConstants.locationUsageDescription` exactly.
+
+**Action:** No code change was required. Added a unit test `infoPlistDeclaresLocationWhenInUseDescription` that reads the key from `Bundle.main` at runtime and asserts it matches the constant, ensuring the key can never silently go missing in a future Xcode migration.
+
 ### 2026-08-22: Issue #70 — Privacy Policy and Contact Email
 
 **What changed:** Updated the support contact email in `AppInfoProvider.swift` from the placeholder `support@baldtraveler.com` to the real address `dave@bald-traveler.com`. Created `PrivacyPolicy.md` at the repo root covering location use (Near You feature, not stored), SwiftData local-only storage, on-device AI processing, Apple Maps usage, and data deletion. The privacy URL (`https://baldtraveler.com/privacy`) will be confirmed once the policy is published and live. A unit test `appInfoProviderDefaultsUseCorrectContactEmail` pins both the email and the non-empty privacy URL to prevent silent regressions.
