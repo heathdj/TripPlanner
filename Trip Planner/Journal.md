@@ -347,6 +347,17 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 - Updated `reviewedItineraryItemsPreserveSelectedPlaceMetadata` to use `placePhoneNumber`/`placeCategory` `PlaceDetailValue`s and assert on those fields.
 - `legacyItineraryFieldsMigrateOnDecode` — round-trips a JSON payload containing only `phoneNumber` and `pointOfInterestCategoryName`, verifies migration produces the correct `PlaceDetailValue`s, and confirms re-encoded JSON no longer contains the legacy keys.
 
+### 2026-08-23: Issue #80 — Fix Silent try? Error Swallowing in SwiftData Saves
+
+**Problem:** Every `modelContext.save()` call across `TripDetailView` and `DashboardView` used `try?`, silently discarding any persistence error. If SwiftData failed to write, the app gave no indication — the user would see no error, believe the action succeeded, and later find their change was never saved.
+
+**Fix:** Replaced all `try?` saves with explicit `do/catch` blocks. The handling strategy depends on the call site:
+
+- **User-initiated saves** (trip save, itinerary item completion, trip deletion): catch sets a `@State private var persistenceErrorMessage: String?` which drives an `.alert("Changes Not Saved", ...)` shown to the user. Both `TripDetailView` and `DashboardView` have this alert.
+- **Background/maintenance saves** (trip discard, post-refresh save, lifecycle migration): catch calls `assertionFailure(...)`, which crashes in debug builds to surface bugs during development and is a no-op in optimized release builds — acceptable because these saves are never user-triggered and a release failure is non-destructive.
+
+**Sites changed:** `discardGeneratedTrip()`, `refreshPlaceDetails()`, and `updateItineraryItemCompletionState()` in `TripDetailView`; `saveGeneratedTrip()`, `normalizeMigratedLifecycles()`, and `deleteTrip(byID:)` in `DashboardView`.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.

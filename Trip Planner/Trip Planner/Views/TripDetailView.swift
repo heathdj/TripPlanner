@@ -18,6 +18,7 @@ struct TripDetailView: View {
     @State private var didStartInitialGeneration = false
     @State private var hasSavedReviewedPlan = false
     @State private var editingItineraryItem: EditableItineraryItem?
+    @State private var persistenceErrorMessage: String?
 
     let trip: Trip
     var distanceSummary: String?
@@ -155,6 +156,14 @@ struct TripDetailView: View {
                     saveItem: saveEditedItineraryItem
                 )
             }
+            .alert("Changes Not Saved", isPresented: Binding(
+                get: { persistenceErrorMessage != nil },
+                set: { if !$0 { persistenceErrorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(persistenceErrorMessage ?? "")
+            }
         }
     }
 
@@ -263,7 +272,11 @@ struct TripDetailView: View {
             savedPlans.forEach { modelContext.delete($0) }
         }
 
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            assertionFailure("modelContext.save() failed during trip discard: \(error)")
+        }
     }
 
     private func refreshPlaceDetails(for item: ItineraryItem) {
@@ -276,7 +289,11 @@ struct TripDetailView: View {
 
             trip.itineraryItems[itemIndex] = refreshedItem
             trip.updateProgressFromItinerary()
-            try? modelContext.save()
+            do {
+                try modelContext.save()
+            } catch {
+                assertionFailure("modelContext.save() failed after place refresh: \(error)")
+            }
         }
     }
 
@@ -316,7 +333,11 @@ struct TripDetailView: View {
 
         trip.itineraryItems[itemIndex] = updatedItem
         trip.updateProgressFromItinerary()
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            persistenceErrorMessage = "Trip Planner could not save your progress. Try again."
+        }
     }
 
     private func enrichedPlan(from draft: TripPlanDraft) async -> EditableTripPlan {

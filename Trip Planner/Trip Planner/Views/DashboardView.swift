@@ -29,6 +29,7 @@ struct DashboardView: View {
     @State private var didEvaluateActiveLaunchExperience = false
     @State private var activeLaunchPresentation: ActiveLaunchPresentation?
     @State private var tripIDPendingDeletion: UUID?
+    @State private var persistenceErrorMessage: String?
 
     private let columns = [
         GridItem(.adaptive(minimum: 280), spacing: 16)
@@ -283,6 +284,14 @@ struct DashboardView: View {
         } message: {
             Text(pendingActivationPrompt?.message ?? "")
         }
+        .alert("Changes Not Saved", isPresented: Binding(
+            get: { persistenceErrorMessage != nil },
+            set: { if !$0 { persistenceErrorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(persistenceErrorMessage ?? "")
+        }
     }
 
     private func openSystemSettings() {
@@ -452,7 +461,11 @@ struct DashboardView: View {
             modelContext.insert(savedTrip)
         }
 
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            persistenceErrorMessage = "Trip Planner could not save your trip. Try again."
+        }
         presentedTrip = nil
     }
 
@@ -464,7 +477,11 @@ struct DashboardView: View {
 
     private func normalizeMigratedLifecycles() {
         trips.forEach { TripLifecycleService.normalizeMigratedLifecycle(for: $0) }
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            assertionFailure("modelContext.save() failed during lifecycle migration: \(error)")
+        }
     }
 
     private func openPendingCreatedTrip() {
@@ -502,7 +519,11 @@ struct DashboardView: View {
         if let plans = try? modelContext.fetch(planDescriptor) {
             plans.forEach { modelContext.delete($0) }
         }
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            persistenceErrorMessage = "Trip Planner could not delete the trip. Try again."
+        }
     }
 }
 
