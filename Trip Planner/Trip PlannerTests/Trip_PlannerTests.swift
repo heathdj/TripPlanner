@@ -1642,6 +1642,15 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Location service initializes without requesting location", .bug("https://github.com/heathdj/TripPlanner/issues/78"))
+    func locationServiceInitializesWithoutRequestingLocation() {
+        let service = LocationService()
+        #expect(service.isRequestingLocation == false)
+        #expect(service.currentLocation == nil)
+        #expect(service.errorMessage == nil)
+    }
+
+    @MainActor
     @Test("Dashboard sections collapse correctly for users with only open trips", .bug("https://github.com/heathdj/TripPlanner/issues/77"))
     func dashboardSectionsCollapseForOpenTripsOnly() {
         let open1 = trip(title: "Open A", startDay: 1, endDay: 8, status: .open)

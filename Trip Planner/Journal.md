@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #78 — Remove Redundant startUpdatingLocation from LocationService
+
+**What changed:** `requestCurrentLocation()` called both `manager.startUpdatingLocation()` and `manager.requestLocation()` back-to-back. These are two different delivery mechanisms: `startUpdatingLocation` begins continuous delivery (requires explicit `stopUpdatingLocation` to end), while `requestLocation` is a one-shot request that automatically stops on delivery. The combination could cause `didUpdateLocations` to fire from the continuous stream before `requestLocation` delivers, leading to `stopUpdatingLocation` being called early and potentially racing with the one-shot request. Removed `manager.startUpdatingLocation()` — `requestLocation()` is sufficient for the one-shot pattern the service intends.
+
+**Tests added:** `locationServiceInitializesWithoutRequestingLocation` verifies `LocationService` starts in a quiet state: `isRequestingLocation == false`, `currentLocation == nil`, `errorMessage == nil`.
+
 ### 2026-08-23: Issue #77 — Collapse Empty Dashboard Sections
 
 **What changed:** The dashboard unconditionally rendered all five sections (Active Trips, Near You, Planned Trips, Open Trips, Closed Trips), showing placeholder empty-state messages even when irrelevant. A user with only open trips saw four empty sections with no content. Applied conditional rendering: Active Trips shows only when `activeTrips.isEmpty == false` (the `ActiveTripShortcut` banner already handles re-entry); Near You shows only when `locationService.canUseLocation || nearbyTrips.isEmpty == false`; Planned Trips shows only when `plannedTrips.isEmpty == false`; Open Trips always shows (primary CTA); Closed Trips shows only when `closedTrips.isEmpty == false`.
