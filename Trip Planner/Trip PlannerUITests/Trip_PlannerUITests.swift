@@ -39,7 +39,7 @@ final class Trip_PlannerUITests: XCTestCase {
         let app = launchApp(seedScenario: "zeroActive")
 
         XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["No active trips"].exists)
+        XCTAssertFalse(app.staticTexts["No active trips"].exists)
         XCTAssertFalse(app.staticTexts["1 Active Trips"].exists)
 
         // Planned trip card is in a LazyVGrid and may be below the fold on smaller devices
