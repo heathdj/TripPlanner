@@ -143,12 +143,12 @@ struct NewTripView: View {
                     }
                 }
 
-                Section("Generated Draft Context") {
+                Section("Trip Notes") {
                     TextField("Theme or notes", text: $theme, axis: .vertical)
                         .lineLimit(3...5)
                         .textInputAutocapitalization(.sentences)
 
-                    Text("After this trip is created, Trip Planner will open its detail screen and start an on-device generated draft when Apple Intelligence is available.")
+                    Text("Optional notes or a theme that can be used to help generate a trip plan draft.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -255,6 +255,18 @@ The app stopped auto-loading sample trips for normal launches. Sample data is gr
 
 The dashboard now greets that empty store with `ContentUnavailableView`, which is SwiftUI's built-in way to say "there is nothing here yet" without making the app feel broken. The difference matters: an empty app should feel ready, not abandoned.
 
+## Dev Log
+
+### 2026-08-22: Issue #69 — Rename "Generated Draft Context" Section to User-Friendly Copy
+
+**What changed:** The New Trip form had a section labeled "Generated Draft Context" with helper text referencing "Apple Intelligence" by name. Both were developer-facing language that leaked into the production UI.
+
+**Fix:** Renamed the section header from `"Generated Draft Context"` to `"Trip Notes"` in `NewTripView.swift`. Replaced the Apple Intelligence–specific helper text with neutral copy: `"Optional notes or a theme that can be used to help generate a trip plan draft."` This language works regardless of whether on-device AI is available on the user's device.
+
+**Tests added:**
+- UI test `testNewTripSheetShowsTripNotesNotDeveloperSectionName` — opens the New Trip sheet from an empty dashboard and asserts "Trip Notes" is visible and "Generated Draft Context" is absent.
+- Unit test `tripNotesFieldIsOptional` — documents that the Trip Notes field is optional by verifying a trip can be created with an empty highlight and that no internal strings like "Generated Draft Context" or "Apple Intelligence" appear in the trip data.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.

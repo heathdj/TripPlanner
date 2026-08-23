@@ -89,6 +89,18 @@ final class Trip_PlannerUITests: XCTestCase {
     }
 
     @MainActor
+    func testNewTripSheetShowsTripNotesNotDeveloperSectionName() throws {
+        let app = launchApp(seedScenario: "empty")
+
+        XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
+        app.buttons["Add Trip"].firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["New Trip"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Trip Notes"].exists)
+        XCTAssertFalse(app.staticTexts["Generated Draft Context"].exists)
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
