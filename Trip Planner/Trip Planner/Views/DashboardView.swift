@@ -874,10 +874,12 @@ private struct TripSummaryCard: View {
                     }
                 }
 
-                Text(trip.highlight)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if trip.highlight.isEmpty == false {
+                    Text(trip.highlight)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 VStack(alignment: .leading, spacing: 8) {
                     if let distanceSummary {

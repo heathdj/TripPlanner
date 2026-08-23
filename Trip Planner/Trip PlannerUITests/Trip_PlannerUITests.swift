@@ -40,8 +40,11 @@ final class Trip_PlannerUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["No active trips"].exists)
-        XCTAssertTrue(app.staticTexts["UI Test Planned"].exists)
         XCTAssertFalse(app.staticTexts["1 Active Trips"].exists)
+
+        // Planned trip card is in a LazyVGrid and may be below the fold on smaller devices
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(app.staticTexts["UI Test Planned"].waitForExistence(timeout: 3))
     }
 
     @MainActor
@@ -71,6 +74,18 @@ final class Trip_PlannerUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Launch Active Alpha"].exists)
         XCTAssertFalse(app.staticTexts["2 Active Trips"].exists)
+    }
+
+    @MainActor
+    func testTripCardWithNoThemeDoesNotShowInternalDeveloperText() throws {
+        let app = launchApp(seedScenario: "openTripNoTheme")
+
+        XCTAssertTrue(app.navigationBars["Trip Planner"].waitForExistence(timeout: 5))
+
+        // Open trip card is in a LazyVGrid below empty Active/Planned sections — scroll to render it
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(app.staticTexts["UI Test No Theme Trip"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["Ready for an on-device generated draft."].exists)
     }
 
     @MainActor

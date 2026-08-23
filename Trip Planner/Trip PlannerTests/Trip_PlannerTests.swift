@@ -1630,6 +1630,25 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Trip created without theme has empty highlight — no internal developer text", .bug("https://github.com/heathdj/TripPlanner/issues/68"))
+    func tripCreatedWithoutThemeHasEmptyHighlight() {
+        let trip = Trip(
+            title: "Paris Trip",
+            location: "Paris, France",
+            windowStartDate: date(year: 2026, month: 8, day: 1),
+            windowEndDate: date(year: 2026, month: 8, day: 14),
+            durationDays: 5,
+            highlight: ""
+        )
+
+        let summary = trip.summary()
+
+        #expect(trip.highlight.isEmpty)
+        #expect(summary.highlight.isEmpty)
+        #expect(summary.highlight != "Ready for an on-device generated draft.")
+    }
+
+    @MainActor
     private func trip(
         title: String,
         startDay: Int,

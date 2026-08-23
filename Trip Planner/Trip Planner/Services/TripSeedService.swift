@@ -8,6 +8,7 @@ enum TripSeedService {
         case zeroActive
         case oneActive
         case multipleActive
+        case openTripNoTheme
     }
 
     private static let uiTestScenarioEnvironmentKey = "TRIP_PLANNER_UI_TEST_SCENARIO"
@@ -70,6 +71,18 @@ enum TripSeedService {
             )
             try TripLifecycleService.activate(trip, at: Calendar.current.startOfDay(for: .now))
             return [trip]
+        case .openTripNoTheme:
+            return [
+                Trip(
+                    title: "UI Test No Theme Trip",
+                    location: "Barcelona, Spain",
+                    windowStartDate: Calendar.current.date(byAdding: .day, value: 30, to: .now) ?? .now,
+                    windowEndDate: Calendar.current.date(byAdding: .day, value: 44, to: .now) ?? .now,
+                    durationDays: 5,
+                    status: .open,
+                    highlight: ""
+                )
+            ]
         case .multipleActive:
             let first = activeTrip(
                 title: "Launch Active Alpha",

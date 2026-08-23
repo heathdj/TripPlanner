@@ -239,6 +239,16 @@ The key lesson is that prompts are requests, not contracts. FoundationModels gui
 
 MapKit enrichment now has a clearer fallback story too. If a generated place cannot be resolved into provider-backed details, the review sheet marks it as needing exact-place review instead of pretending it is settled. The user still gets the review-before-save workflow, and the app stays honest about what it knows.
 
+### 2026-08-22: Issue #68 Removes Internal Developer Text from Trip Cards
+
+A pre-submission review caught that `NewTripView` was setting the trip's `highlight` field to `"Ready for an on-device generated draft."` whenever the user skipped the theme field. That string reads like an engineer's TODO note, not travel copy, and it appeared prominently on every dashboard card and in the detail hero for any trip created without a theme.
+
+The fix is a one-line change: `highlight: trimmedTheme` instead of the ternary that injected the fallback. An empty `highlight` is valid and intentional — the views now guard against rendering an empty `Text` that would leave a visible blank gap. Both `TripSummaryCard` in the dashboard and `DetailHero` in the detail view now skip the highlight line entirely when the field is empty.
+
+The broader lesson is that fallback copy meant to help developers understand a placeholder state has no place in production data. If a field is optional, the UI should handle its absence gracefully rather than filling it with internal language.
+
+A unit test pins the fix: a `Trip` with an empty `highlight` must carry that empty value through `summary()` without acquiring any injected text. A new UI test seed scenario (`openTripNoTheme`) populates an open trip with an empty highlight and verifies the developer string is absent from the live dashboard.
+
 ### 2026-08-10: Pre-Release Means No Training Wheels
 
 The app stopped auto-loading sample trips for normal launches. Sample data is great scaffolding while building screens, but pre-release testing needs the same blank slate a real traveler gets on first install. Startup still creates settings, because preferences are plumbing; it no longer creates trips or reviewed plans, because those are user data.
