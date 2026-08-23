@@ -337,6 +337,16 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 **Tests added:** Unit test `deletingClosedTripRemovesTripAndAssociatedPlans` creates a closed trip with a reviewed plan, deletes both using the same fetch-and-delete pattern as `discardGeneratedTrip()`, and confirms both SwiftData tables are empty after the save.
 
+### 2026-08-23: Issue #79 — Remove Legacy phoneNumber and pointOfInterestCategoryName from ItineraryItem
+
+**Problem:** `ItineraryItem` carried two raw string fields (`phoneNumber`, `pointOfInterestCategoryName`) from its original implementation, predating the richer `PlaceDetailValue` system (`placePhoneNumber`, `placeCategory`) that tracks source and timestamp. The display properties `displayPhoneNumber` and `displayPlaceCategory` fell back through both layers, creating confusing precedence logic and two sources of truth for the same data.
+
+**Fix:** Removed the two properties from `ItineraryItem`, `EditableItineraryItem` (in `TripDetailView`), and all call sites. Added a custom `encode(to:)` so new data no longer writes the legacy keys. Kept the `CodingKeys` cases and added migration logic in `init(from:)`: if `placePhoneNumber` / `placeCategory` are absent in persisted JSON but the old string keys are present, the values are promoted to `PlaceDetailValue` with `source: .provider` on first decode — no data loss. `displayPhoneNumber` and `displayPlaceCategory` now delegate directly to the `PlaceDetailValue` fields.
+
+**Tests added:**
+- Updated `reviewedItineraryItemsPreserveSelectedPlaceMetadata` to use `placePhoneNumber`/`placeCategory` `PlaceDetailValue`s and assert on those fields.
+- `legacyItineraryFieldsMigrateOnDecode` — round-trips a JSON payload containing only `phoneNumber` and `pointOfInterestCategoryName`, verifies migration produces the correct `PlaceDetailValue`s, and confirms re-encoded JSON no longer contains the legacy keys.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.

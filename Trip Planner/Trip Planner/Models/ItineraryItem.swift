@@ -26,8 +26,6 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
     var latitude: Double?
     var longitude: Double?
     var mapItemIdentifier: String?
-    var phoneNumber: String?
-    var pointOfInterestCategoryName: String?
     var placeAddress: PlaceDetailValue?
     var placePhoneNumber: PlaceDetailValue?
     var placeWebsite: PlaceDetailValue?
@@ -48,8 +46,6 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
         latitude: Double? = nil,
         longitude: Double? = nil,
         mapItemIdentifier: String? = nil,
-        phoneNumber: String? = nil,
-        pointOfInterestCategoryName: String? = nil,
         placeAddress: PlaceDetailValue? = nil,
         placePhoneNumber: PlaceDetailValue? = nil,
         placeWebsite: PlaceDetailValue? = nil,
@@ -69,8 +65,6 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
         self.latitude = latitude
         self.longitude = longitude
         self.mapItemIdentifier = mapItemIdentifier
-        self.phoneNumber = phoneNumber
-        self.pointOfInterestCategoryName = pointOfInterestCategoryName
         self.placeAddress = placeAddress
         self.placePhoneNumber = placePhoneNumber
         self.placeWebsite = placeWebsite
@@ -92,6 +86,7 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
         case latitude
         case longitude
         case mapItemIdentifier
+        // Legacy keys retained for decoding persisted data; values are migrated into placePhoneNumber/placeCategory
         case phoneNumber
         case pointOfInterestCategoryName
         case placeAddress
@@ -109,6 +104,19 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
+        let legacyPhone = try container.decodeIfPresent(String.self, forKey: .phoneNumber)
+        let legacyCategory = try container.decodeIfPresent(String.self, forKey: .pointOfInterestCategoryName)
+
+        var placePhone = try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placePhoneNumber)
+        var placeCat = try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeCategory)
+
+        if placePhone == nil, let phone = legacyPhone?.trimmingCharacters(in: .whitespacesAndNewlines), !phone.isEmpty {
+            placePhone = PlaceDetailValue(value: phone, source: .provider)
+        }
+        if placeCat == nil, let cat = legacyCategory?.trimmingCharacters(in: .whitespacesAndNewlines), !cat.isEmpty {
+            placeCat = PlaceDetailValue(value: cat, source: .provider)
+        }
+
         self.init(
             id: try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
             name: try container.decode(String.self, forKey: .name),
@@ -118,12 +126,10 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
             latitude: try container.decodeIfPresent(Double.self, forKey: .latitude),
             longitude: try container.decodeIfPresent(Double.self, forKey: .longitude),
             mapItemIdentifier: try container.decodeIfPresent(String.self, forKey: .mapItemIdentifier),
-            phoneNumber: try container.decodeIfPresent(String.self, forKey: .phoneNumber),
-            pointOfInterestCategoryName: try container.decodeIfPresent(String.self, forKey: .pointOfInterestCategoryName),
             placeAddress: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeAddress),
-            placePhoneNumber: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placePhoneNumber),
+            placePhoneNumber: placePhone,
             placeWebsite: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeWebsite),
-            placeCategory: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeCategory),
+            placeCategory: placeCat,
             placeHours: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeHours),
             placeCost: try container.decodeIfPresent(PlaceDetailValue.self, forKey: .placeCost),
             placeTimeZoneIdentifier: try container.decodeIfPresent(String.self, forKey: .placeTimeZoneIdentifier),
@@ -131,6 +137,28 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
             completionState: try container.decodeIfPresent(ItineraryItemCompletionState.self, forKey: .completionState) ?? .planned,
             completedAt: try container.decodeIfPresent(Date.self, forKey: .completedAt)
         )
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(notesOrAddress, forKey: .notesOrAddress)
+        try container.encode(category, forKey: .category)
+        try container.encode(dayNumber, forKey: .dayNumber)
+        try container.encodeIfPresent(latitude, forKey: .latitude)
+        try container.encodeIfPresent(longitude, forKey: .longitude)
+        try container.encodeIfPresent(mapItemIdentifier, forKey: .mapItemIdentifier)
+        try container.encodeIfPresent(placeAddress, forKey: .placeAddress)
+        try container.encodeIfPresent(placePhoneNumber, forKey: .placePhoneNumber)
+        try container.encodeIfPresent(placeWebsite, forKey: .placeWebsite)
+        try container.encodeIfPresent(placeCategory, forKey: .placeCategory)
+        try container.encodeIfPresent(placeHours, forKey: .placeHours)
+        try container.encodeIfPresent(placeCost, forKey: .placeCost)
+        try container.encodeIfPresent(placeTimeZoneIdentifier, forKey: .placeTimeZoneIdentifier)
+        try container.encodeIfPresent(placeAttribution, forKey: .placeAttribution)
+        try container.encode(completionState, forKey: .completionState)
+        try container.encodeIfPresent(completedAt, forKey: .completedAt)
     }
 
     var hasCoordinate: Bool {
@@ -154,7 +182,7 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
     }
 
     var displayPhoneNumber: String {
-        placePhoneNumber?.value.isEmpty == false ? placePhoneNumber?.value ?? phoneNumber ?? "" : phoneNumber ?? ""
+        placePhoneNumber?.value ?? ""
     }
 
     var displayWebsite: String {
@@ -162,7 +190,7 @@ nonisolated struct ItineraryItem: Codable, Hashable, Identifiable, Sendable {
     }
 
     var displayPlaceCategory: String {
-        placeCategory?.value.isEmpty == false ? placeCategory?.value ?? pointOfInterestCategoryName ?? "" : pointOfInterestCategoryName ?? ""
+        placeCategory?.value ?? ""
     }
 
     var displayHours: String {
