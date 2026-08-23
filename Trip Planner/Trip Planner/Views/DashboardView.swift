@@ -16,8 +16,10 @@ struct DashboardView: View {
     @AppStorage(TravelPreferencesStorage.Key.activationProximityPromptsEnabled) private var activationProximityPromptsEnabled = true
     @AppStorage(TravelPreferencesStorage.Key.activationPromptState) private var activationPromptStateData = TravelPreferencesStorage.defaultActivationPromptStateData
     @AppStorage("didRunLifecycleMigration_v1") private var didRunLifecycleMigration = false
+    @AppStorage("didShowFirstRunGuide") private var didShowFirstRunGuide = false
 
     @State private var locationService = LocationService()
+    @State private var isShowingWelcomeGuide = false
     @State private var presentedTrip: PresentedTrip?
     @State private var isShowingNewTrip = false
     @State private var pendingCreatedTrip: Trip?
@@ -202,11 +204,19 @@ struct DashboardView: View {
                 generatedTripSaved: saveGeneratedTrip
             )
         }
+        .sheet(isPresented: $isShowingWelcomeGuide, onDismiss: { didShowFirstRunGuide = true }) {
+            WelcomeGuideView { isShowingWelcomeGuide = false }
+                .presentationDetents([.medium, .large])
+        }
         .task {
             normalizeMigratedLifecyclesIfNeeded()
             locationService.requestAccessOrRefreshLocation()
             evaluateActiveLaunchExperienceIfNeeded()
             evaluateActivationPromptIfNeeded()
+            let isUITestRun = ProcessInfo.processInfo.environment["TRIP_PLANNER_UI_TEST_SCENARIO"] != nil
+            if didShowFirstRunGuide == false && isUITestRun == false {
+                isShowingWelcomeGuide = true
+            }
         }
         .onChange(of: locationService.currentLocation?.timestamp) {
             evaluateActivationPromptIfNeeded(allowsRepeatEvaluation: true)
