@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #74 — Remove Legacy TravelSettings from SwiftData Container
+
+**What changed:** `TravelSettings.self` was still registered in the SwiftData model container even though all user preferences migrated to `@AppStorage` (issue #7). Since this is the first App Store submission (no existing users), the removal is safe without a migration path. Changes: removed `TravelSettings.self` from `Trip_PlannerApp.swift` container, removed `seedSettingsIfNeeded` from `TripSeedService` (which was the only thing creating `TravelSettings` rows), removed the `TravelSettings` delete from `resetPersistentModels`, and deleted `TravelSettingsStore.swift` (no longer called). `TravelSettings.swift` is retained — it still provides static constants (`defaultDurationDays`, `defaultWindowLengthDays`, `defaultNearYouDistanceKilometers`) used by views.
+
+**Tests removed:** `customInterestsPersistThroughSwiftData` (tested legacy SwiftData persistence now superseded by `@AppStorage`) and `travelSettingsStoreReusesPersistedSettingsRow` (tested the deleted store). Updated `makeContainer`, `tripsSettingsAndReviewedPlansPersist`, and both seeding tests to remove `TravelSettings` schema and assertions.
+
 ### 2026-08-23: Issue #73 — Replace assertionFailure in Seeding Error Handler
 
 **What changed:** `ContentView` caught seeding errors with `assertionFailure`, which crashes in debug and silently swallows errors in release builds. Replaced with an explicit `#if DEBUG` block: debug builds still crash to surface bugs during development, while release builds print a console message so the failure is visible without crashing the user's session. A comment documents that seeding is defensive and short-circuits on subsequent launches.

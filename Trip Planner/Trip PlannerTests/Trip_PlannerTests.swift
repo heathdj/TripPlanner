@@ -1231,7 +1231,6 @@ struct TripPlannerFoundationTests {
             closedAt: localDate(year: 2026, month: 3, day: 9),
             closedOutcome: .completed
         )
-        let settings = TravelSettings(defaultDurationDays: 14, defaultWindowLengthDays: 45)
         let reviewedPlan = ReviewedTripPlan(
             tripID: trip.id,
             title: "Reviewed Santa Fe plan",
@@ -1239,18 +1238,15 @@ struct TripPlannerFoundationTests {
         )
 
         firstContext.insert(trip)
-        firstContext.insert(settings)
         firstContext.insert(reviewedPlan)
         try firstContext.save()
 
         let secondContainer = try makeContainer(at: storeURL)
         let secondContext = ModelContext(secondContainer)
         let persistedTrips = try secondContext.fetch(FetchDescriptor<Trip>())
-        let persistedSettings = try secondContext.fetch(FetchDescriptor<TravelSettings>())
         let persistedPlans = try secondContext.fetch(FetchDescriptor<ReviewedTripPlan>())
 
         let persistedTrip = try #require(persistedTrips.first)
-        let persistedSetting = try #require(persistedSettings.first)
         let persistedPlan = try #require(persistedPlans.first)
 
         #expect(persistedTrip.title == "Persisted Trip")
@@ -1270,39 +1266,8 @@ struct TripPlannerFoundationTests {
         #expect(persistedTrip.itineraryItems.map(\.completionState) == [.completed, .skipped])
         #expect(persistedTrip.itineraryItems.first?.completedAt == localDate(year: 2026, month: 3, day: 6))
         #expect(persistedTrip.progressDisplayString == "1 of 2 done")
-        #expect(persistedSetting.defaultDurationDays == 14)
-        #expect(persistedSetting.defaultWindowLengthDays == 45)
-        #expect(persistedSetting.distanceUnit == .kilometers)
-        #expect(persistedSetting.nearYouDistanceKilometers == 100)
         #expect(persistedPlan.tripID == persistedTrip.id)
         #expect(persistedPlan.title == "Reviewed Santa Fe plan")
-    }
-
-    @MainActor
-    @Test("Custom interests persist through SwiftData", .bug("https://github.com/heathdj/TripPlanner/issues/6"))
-    func customInterestsPersistThroughSwiftData() throws {
-        let storeURL = temporaryStoreURL()
-        try removeStore(at: storeURL)
-        defer { try? removeStore(at: storeURL) }
-
-        let firstContainer = try makeContainer(at: storeURL)
-        let firstContext = ModelContext(firstContainer)
-        let settings = TravelSettings()
-        settings.toggleInterest("Hikes")
-        settings.addCustomInterest("Gardens")
-        settings.addCustomInterest("Jazz Clubs")
-
-        firstContext.insert(settings)
-        try firstContext.save()
-
-        let secondContainer = try makeContainer(at: storeURL)
-        let secondContext = ModelContext(secondContainer)
-        let persistedSettings = try secondContext.fetch(FetchDescriptor<TravelSettings>())
-        let persistedSetting = try #require(persistedSettings.first)
-
-        #expect(persistedSetting.selectedInterestNames ?? [] == ["Hikes", "Gardens", "Jazz Clubs"])
-        #expect(persistedSetting.customInterestNames ?? [] == ["Gardens", "Jazz Clubs"])
-        #expect(persistedSetting.visibleSelectedInterests == ["Hikes", "Gardens", "Jazz Clubs"])
     }
 
     @Test("Travel preferences encode and mutate selected interests")
@@ -1347,36 +1312,6 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
-    @Test("Travel settings store reuses the persisted settings row")
-    func travelSettingsStoreReusesPersistedSettingsRow() throws {
-        let storeURL = temporaryStoreURL()
-        try removeStore(at: storeURL)
-        defer { try? removeStore(at: storeURL) }
-
-        let firstContainer = try makeContainer(at: storeURL)
-        let firstContext = ModelContext(firstContainer)
-        let settings = try TravelSettingsStore.settings(in: firstContext)
-        settings.updateDefaultDuration(days: 9)
-        settings.updateDefaultWindowLength(days: 21)
-        settings.toggleInterest("Museums")
-        try firstContext.save()
-
-        let sameSettings = try TravelSettingsStore.settings(in: firstContext)
-
-        #expect(sameSettings.id == settings.id)
-
-        let secondContainer = try makeContainer(at: storeURL)
-        let secondContext = ModelContext(secondContainer)
-        let persistedSettings = try secondContext.fetch(FetchDescriptor<TravelSettings>())
-        let persistedSetting = try #require(persistedSettings.first)
-
-        #expect(persistedSettings.count == 1)
-        #expect(persistedSetting.defaultDurationDays == 9)
-        #expect(persistedSetting.defaultWindowLengthDays == 21)
-        #expect(persistedSetting.visibleSelectedInterests == ["Museums"])
-    }
-
-    @MainActor
     @Test("Pre-release startup seeding creates settings without sample trips")
     func preReleaseStartupSeedingCreatesSettingsWithoutSampleTrips() throws {
         let storeURL = temporaryStoreURL()
@@ -1390,7 +1325,6 @@ struct TripPlannerFoundationTests {
 
         #expect(try context.fetch(FetchDescriptor<Trip>()).isEmpty)
         #expect(try context.fetch(FetchDescriptor<ReviewedTripPlan>()).isEmpty)
-        #expect(try context.fetch(FetchDescriptor<TravelSettings>()).count == 1)
     }
 
     @MainActor
@@ -1406,7 +1340,7 @@ struct TripPlannerFoundationTests {
         try TripSeedService.seedIfNeeded(in: context)
         try TripSeedService.seedIfNeeded(in: context)
 
-        #expect(try context.fetch(FetchDescriptor<TravelSettings>()).count == 1)
+        #expect(try context.fetch(FetchDescriptor<Trip>()).isEmpty)
     }
 
     @MainActor
@@ -1757,8 +1691,7 @@ struct TripPlannerFoundationTests {
     private func makeContainer(at storeURL: URL) throws -> ModelContainer {
         let schema = Schema([
             Trip.self,
-            ReviewedTripPlan.self,
-            TravelSettings.self
+            ReviewedTripPlan.self
         ])
         let configuration = ModelConfiguration(
             "TripPlannerTests",

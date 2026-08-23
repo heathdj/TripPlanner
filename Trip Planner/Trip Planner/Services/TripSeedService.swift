@@ -14,7 +14,6 @@ enum TripSeedService {
     private static let uiTestScenarioEnvironmentKey = "TRIP_PLANNER_UI_TEST_SCENARIO"
 
     static func seedIfNeeded(in context: ModelContext) throws {
-        try seedSettingsIfNeeded(in: context)
         try context.save()
     }
 
@@ -26,21 +25,15 @@ enum TripSeedService {
         }
 
         try resetPersistentModels(in: context)
-        try seedSettingsIfNeeded(in: context)
         let trips = try trips(for: scenario)
         trips.forEach { context.insert($0) }
         try context.save()
         return true
     }
 
-    private static func seedSettingsIfNeeded(in context: ModelContext) throws {
-        _ = try TravelSettingsStore.settings(in: context)
-    }
-
     private static func resetPersistentModels(in context: ModelContext) throws {
         try context.fetch(FetchDescriptor<ReviewedTripPlan>()).forEach { context.delete($0) }
         try context.fetch(FetchDescriptor<Trip>()).forEach { context.delete($0) }
-        try context.fetch(FetchDescriptor<TravelSettings>()).forEach { context.delete($0) }
     }
 
     private static func trips(for scenario: UITestScenario) throws -> [Trip] {

@@ -9,8 +9,7 @@ struct Trip_PlannerApp: App {
         }
         .modelContainer(for: [
             Trip.self,
-            ReviewedTripPlan.self,
-            TravelSettings.self
+            ReviewedTripPlan.self
         ])
     }
 }
