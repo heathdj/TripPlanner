@@ -741,6 +741,22 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Lifecycle migration normalization is idempotent — repeated calls produce no change", .bug("https://github.com/heathdj/TripPlanner/issues/75"))
+    func lifecycleMigrationNormalizationIsIdempotent() {
+        let migrated = trip(title: "Migrated repeat", startDay: 1, endDay: 8, status: .open)
+        migrated.exactStartDate = localDate(year: 2026, month: 5, day: 2)
+
+        TripLifecycleService.normalizeMigratedLifecycle(for: migrated)
+        let statusAfterFirst = migrated.status
+        let exactDateAfterFirst = migrated.exactStartDate
+
+        TripLifecycleService.normalizeMigratedLifecycle(for: migrated)
+
+        #expect(migrated.status == statusAfterFirst)
+        #expect(migrated.exactStartDate == exactDateAfterFirst)
+    }
+
+    @MainActor
     @Test("Travel settings default duration and window length", .bug("https://github.com/heathdj/TripPlanner/issues/2"))
     func travelSettingsDefaultsMatchIssueRequirements() {
         let settings = TravelSettings()

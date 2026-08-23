@@ -15,6 +15,7 @@ struct DashboardView: View {
     @AppStorage(TravelPreferencesStorage.Key.activationDatePromptsEnabled) private var activationDatePromptsEnabled = true
     @AppStorage(TravelPreferencesStorage.Key.activationProximityPromptsEnabled) private var activationProximityPromptsEnabled = true
     @AppStorage(TravelPreferencesStorage.Key.activationPromptState) private var activationPromptStateData = TravelPreferencesStorage.defaultActivationPromptStateData
+    @AppStorage("didRunLifecycleMigration_v1") private var didRunLifecycleMigration = false
 
     @State private var locationService = LocationService()
     @State private var presentedTrip: PresentedTrip?
@@ -202,7 +203,7 @@ struct DashboardView: View {
             )
         }
         .task {
-            normalizeMigratedLifecycles()
+            normalizeMigratedLifecyclesIfNeeded()
             locationService.requestAccessOrRefreshLocation()
             evaluateActiveLaunchExperienceIfNeeded()
             evaluateActivationPromptIfNeeded()
@@ -432,6 +433,12 @@ struct DashboardView: View {
 
         try? modelContext.save()
         presentedTrip = nil
+    }
+
+    private func normalizeMigratedLifecyclesIfNeeded() {
+        guard didRunLifecycleMigration == false else { return }
+        normalizeMigratedLifecycles()
+        didRunLifecycleMigration = true
     }
 
     private func normalizeMigratedLifecycles() {
