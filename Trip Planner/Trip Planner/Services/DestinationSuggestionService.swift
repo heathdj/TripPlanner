@@ -331,8 +331,6 @@ extension ItineraryItem {
             latitude: coordinate.latitude,
             longitude: coordinate.longitude,
             mapItemIdentifier: mapItem.identifier?.rawValue ?? mapItemIdentifier,
-            phoneNumber: mapItem.phoneNumber ?? phoneNumber,
-            pointOfInterestCategoryName: providerCategory ?? pointOfInterestCategoryName,
             placeAddress: mergedProviderValue(providerAddress, current: placeAddress, updatedAt: updatedAt),
             placePhoneNumber: mergedProviderValue(mapItem.phoneNumber, current: placePhoneNumber, updatedAt: updatedAt),
             placeWebsite: mergedProviderValue(mapItem.url?.absoluteString, current: placeWebsite, updatedAt: updatedAt),

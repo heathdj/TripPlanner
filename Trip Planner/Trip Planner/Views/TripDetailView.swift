@@ -1060,8 +1060,6 @@ private struct EditableItineraryItem: Identifiable {
     var latitude: Double?
     var longitude: Double?
     var mapItemIdentifier: String?
-    var phoneNumber: String?
-    var pointOfInterestCategoryName: String?
     var placeAddress: PlaceDetailValue?
     var placePhoneNumber: PlaceDetailValue?
     var placeWebsite: PlaceDetailValue?
@@ -1082,8 +1080,6 @@ private struct EditableItineraryItem: Identifiable {
         latitude: Double? = nil,
         longitude: Double? = nil,
         mapItemIdentifier: String? = nil,
-        phoneNumber: String? = nil,
-        pointOfInterestCategoryName: String? = nil,
         placeAddress: PlaceDetailValue? = nil,
         placePhoneNumber: PlaceDetailValue? = nil,
         placeWebsite: PlaceDetailValue? = nil,
@@ -1103,8 +1099,6 @@ private struct EditableItineraryItem: Identifiable {
         self.latitude = latitude
         self.longitude = longitude
         self.mapItemIdentifier = mapItemIdentifier
-        self.phoneNumber = phoneNumber
-        self.pointOfInterestCategoryName = pointOfInterestCategoryName
         self.placeAddress = placeAddress
         self.placePhoneNumber = placePhoneNumber
         self.placeWebsite = placeWebsite
@@ -1127,8 +1121,6 @@ private struct EditableItineraryItem: Identifiable {
             latitude: item.latitude,
             longitude: item.longitude,
             mapItemIdentifier: item.mapItemIdentifier,
-            phoneNumber: item.phoneNumber,
-            pointOfInterestCategoryName: item.pointOfInterestCategoryName,
             placeAddress: item.placeAddress,
             placePhoneNumber: item.placePhoneNumber,
             placeWebsite: item.placeWebsite,
@@ -1152,12 +1144,10 @@ private struct EditableItineraryItem: Identifiable {
             latitude: latitude,
             longitude: longitude,
             mapItemIdentifier: mapItemIdentifier,
-            phoneNumber: phoneNumber,
-            pointOfInterestCategoryName: pointOfInterestCategoryName,
             placeAddress: normalizedDetail(placeAddress, fallback: notesOrAddress, source: .user),
-            placePhoneNumber: normalizedDetail(placePhoneNumber, fallback: phoneNumber, source: .user),
+            placePhoneNumber: normalizedDetail(placePhoneNumber, fallback: nil, source: .user),
             placeWebsite: normalizedDetail(placeWebsite, fallback: nil, source: .user),
-            placeCategory: normalizedDetail(placeCategory, fallback: pointOfInterestCategoryName, source: .user),
+            placeCategory: normalizedDetail(placeCategory, fallback: nil, source: .user),
             placeHours: normalizedDetail(placeHours, fallback: nil, source: .user),
             placeCost: normalizedDetail(placeCost, fallback: nil, source: .user),
             placeTimeZoneIdentifier: placeTimeZoneIdentifier,
@@ -1703,8 +1693,6 @@ private struct EditableItineraryItemSection: View {
         item.latitude = suggestion.latitude
         item.longitude = suggestion.longitude
         item.mapItemIdentifier = suggestion.mapItemIdentifier
-        item.phoneNumber = suggestion.phoneNumber
-        item.pointOfInterestCategoryName = suggestion.pointOfInterestCategoryName
         item.placeTimeZoneIdentifier = suggestion.timeZoneIdentifier
         item.placeAttribution = PlaceDetailValue(value: "Apple Maps", source: .provider)
         item.setPlaceDetail(\.placeAddress, value: suggestion.address.isEmpty ? suggestion.subtitle : suggestion.address, source: .provider)

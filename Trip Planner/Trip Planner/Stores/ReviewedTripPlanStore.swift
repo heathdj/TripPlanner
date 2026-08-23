@@ -31,8 +31,6 @@ enum ReviewedTripPlanStore {
                     latitude: item.latitude,
                     longitude: item.longitude,
                     mapItemIdentifier: item.mapItemIdentifier,
-                    phoneNumber: item.phoneNumber,
-                    pointOfInterestCategoryName: item.pointOfInterestCategoryName,
                     placeAddress: item.placeAddress,
                     placePhoneNumber: item.placePhoneNumber,
                     placeWebsite: item.placeWebsite,

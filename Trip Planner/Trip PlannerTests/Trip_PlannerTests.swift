@@ -293,9 +293,9 @@ struct TripPlannerFoundationTests {
             latitude: -33.8568,
             longitude: 151.2153,
             mapItemIdentifier: "apple-map-item-id",
-            phoneNumber: "+61 2 9250 7111",
-            pointOfInterestCategoryName: "MKPOICategoryTheater",
+            placePhoneNumber: PlaceDetailValue(value: "+61 2 9250 7111", source: .provider),
             placeWebsite: PlaceDetailValue(value: "https://www.sydneyoperahouse.com", source: .provider),
+            placeCategory: PlaceDetailValue(value: "MKPOICategoryTheater", source: .provider),
             placeHours: PlaceDetailValue(value: "10:00 AM-5:00 PM", source: .user),
             placeCost: PlaceDetailValue(value: "AUD 45-75", source: .user),
             placeTimeZoneIdentifier: "Australia/Sydney",
@@ -305,8 +305,8 @@ struct TripPlannerFoundationTests {
         let reviewedItems = ReviewedTripPlanStore.reviewedItems(from: [item])
 
         #expect(reviewedItems.first?.mapItemIdentifier == "apple-map-item-id")
-        #expect(reviewedItems.first?.phoneNumber == "+61 2 9250 7111")
-        #expect(reviewedItems.first?.pointOfInterestCategoryName == "MKPOICategoryTheater")
+        #expect(reviewedItems.first?.placePhoneNumber?.value == "+61 2 9250 7111")
+        #expect(reviewedItems.first?.placeCategory?.value == "MKPOICategoryTheater")
         #expect(reviewedItems.first?.placeWebsite?.value == "https://www.sydneyoperahouse.com")
         #expect(reviewedItems.first?.placeHours?.source == .user)
         #expect(reviewedItems.first?.placeCost?.value == "AUD 45-75")
@@ -348,6 +348,40 @@ struct TripPlannerFoundationTests {
         #expect(refreshed.placeCost?.value == "Free")
         #expect(refreshed.placeTimeZoneIdentifier == "Europe/Rome")
         #expect(refreshed.placeAttribution?.value == "Apple Maps")
+    }
+
+    @Test("Legacy phoneNumber and pointOfInterestCategoryName fields migrate to PlaceDetailValue on decode", .bug("https://github.com/heathdj/TripPlanner/issues/79"))
+    func legacyItineraryFieldsMigrateOnDecode() throws {
+        let legacyJSON = """
+        {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "name": "Opera House",
+            "notesOrAddress": "Bennelong Point",
+            "category": "activity",
+            "dayNumber": 1,
+            "phoneNumber": "+61 2 9250 7111",
+            "pointOfInterestCategoryName": "MKPOICategoryTheater",
+            "completionState": "planned"
+        }
+        """.data(using: .utf8)!
+
+        let item = try JSONDecoder().decode(ItineraryItem.self, from: legacyJSON)
+
+        #expect(item.placePhoneNumber?.value == "+61 2 9250 7111")
+        #expect(item.placePhoneNumber?.source == .provider)
+        #expect(item.placeCategory?.value == "MKPOICategoryTheater")
+        #expect(item.placeCategory?.source == .provider)
+        #expect(item.displayPhoneNumber == "+61 2 9250 7111")
+        #expect(item.displayPlaceCategory == "MKPOICategoryTheater")
+
+        let reencoded = try JSONEncoder().encode(item)
+        let reencodedString = String(data: reencoded, encoding: .utf8) ?? ""
+        #expect(reencodedString.contains("phoneNumber") == false)
+        #expect(reencodedString.contains("pointOfInterestCategoryName") == false)
+
+        let redecoded = try JSONDecoder().decode(ItineraryItem.self, from: reencoded)
+        #expect(redecoded.placePhoneNumber?.value == "+61 2 9250 7111")
+        #expect(redecoded.placeCategory?.value == "MKPOICategoryTheater")
     }
 
     @MainActor
