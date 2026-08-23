@@ -96,7 +96,14 @@ final class Trip_PlannerUITests: XCTestCase {
         app.buttons["Add Trip"].firstMatch.tap()
 
         XCTAssertTrue(app.navigationBars["New Trip"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Trip Notes"].exists)
+
+        // Trip Notes is the 4th section — scroll to bring it into view
+        app.scrollViews.firstMatch.swipeUp()
+
+        // Section header labels in SwiftUI Form are not reliably in the staticTexts tree,
+        // so assert on the helper Text inside the section and the absence of the old developer label.
+        let helperText = "Optional notes or a theme that can be used to help generate a trip plan draft."
+        XCTAssertTrue(app.staticTexts[helperText].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["Generated Draft Context"].exists)
     }
 
