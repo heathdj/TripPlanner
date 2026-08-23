@@ -71,7 +71,11 @@ struct TripDetailView: View {
                         LifecycleSection(
                             trip: trip,
                             activationPromptStateData: $activationPromptStateData,
-                            saveTripChanges: saveTripChanges
+                            saveTripChanges: saveTripChanges,
+                            deleteTrip: {
+                                discardGeneratedTrip()
+                                dismiss()
+                            }
                         )
                         SavedPlanSection(plan: savedPlan)
                         GeneratedPlanSection(
@@ -489,6 +493,7 @@ private struct LifecycleSection: View {
     let trip: Trip
     @Binding var activationPromptStateData: String
     let saveTripChanges: () throws -> Void
+    let deleteTrip: () -> Void
 
     @State private var exactStartDate: Date
     @State private var errorMessage: String?
@@ -498,11 +503,13 @@ private struct LifecycleSection: View {
     init(
         trip: Trip,
         activationPromptStateData: Binding<String>,
-        saveTripChanges: @escaping () throws -> Void
+        saveTripChanges: @escaping () throws -> Void,
+        deleteTrip: @escaping () -> Void
     ) {
         self.trip = trip
         _activationPromptStateData = activationPromptStateData
         self.saveTripChanges = saveTripChanges
+        self.deleteTrip = deleteTrip
         _exactStartDate = State(initialValue: trip.exactStartDate ?? trip.windowStartDate)
     }
 
@@ -613,6 +620,12 @@ private struct LifecycleSection: View {
                         .buttonStyle(.glass)
                         .accessibilityHint("Destructive action. Asks for confirmation before moving this trip to Closed Trips as cancelled")
                     }
+                } else {
+                    Button("Delete Trip", systemImage: "trash", role: .destructive) {
+                        pendingAction = .delete
+                    }
+                    .buttonStyle(.glass)
+                    .accessibilityHint("Destructive action. Asks for confirmation before permanently removing this trip and all associated plans")
                 }
 
                 if isActivationPromptSuppressed {
@@ -703,6 +716,11 @@ private struct LifecycleSection: View {
     }
 
     private func perform(_ action: LifecycleConfirmation) {
+        if action == .delete {
+            deleteTrip()
+            return
+        }
+
         do {
             switch action {
             case .activate:
@@ -711,6 +729,8 @@ private struct LifecycleSection: View {
                 try TripLifecycleService.close(trip, outcome: .completed)
             case .cancel:
                 try TripLifecycleService.close(trip, outcome: .cancelled)
+            case .delete:
+                break
             }
 
             try saveTripChanges()
@@ -730,6 +750,7 @@ private enum LifecycleConfirmation: String, Identifiable {
     case activate
     case finish
     case cancel
+    case delete
 
     var id: String {
         rawValue
@@ -743,6 +764,8 @@ private enum LifecycleConfirmation: String, Identifiable {
             return "Finish Trip?"
         case .cancel:
             return "Cancel Trip?"
+        case .delete:
+            return "Delete Trip?"
         }
     }
 
@@ -757,6 +780,8 @@ private enum LifecycleConfirmation: String, Identifiable {
             return "This closes the trip and marks the outcome as completed."
         case .cancel:
             return "This closes the trip and marks the outcome as cancelled."
+        case .delete:
+            return "This permanently removes \"\(trip.title)\" and all associated plans. This cannot be undone."
         }
     }
 
@@ -768,11 +793,18 @@ private enum LifecycleConfirmation: String, Identifiable {
             return "Finish Trip"
         case .cancel:
             return "Cancel Trip"
+        case .delete:
+            return "Delete Trip"
         }
     }
 
     var role: ButtonRole? {
-        self == .cancel ? .destructive : nil
+        switch self {
+        case .cancel, .delete:
+            return .destructive
+        default:
+            return nil
+        }
     }
 }
 
