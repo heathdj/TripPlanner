@@ -1602,6 +1602,15 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("Info plist declares location when-in-use usage description", .bug("https://github.com/heathdj/TripPlanner/issues/71"))
+    func infoPlistDeclaresLocationWhenInUseDescription() throws {
+        let description = try #require(
+            Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") as? String
+        )
+        #expect(description == AppConstants.locationUsageDescription)
+    }
+
+    @MainActor
     @Test("Info plist declares alternate app icons", .bug("https://github.com/heathdj/TripPlanner/issues/36"))
     func infoPlistDeclaresAlternateIcons() throws {
         let icons = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any])
