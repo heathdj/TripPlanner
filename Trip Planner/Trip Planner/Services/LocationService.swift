@@ -104,7 +104,6 @@ final class LocationService: NSObject {
     private func requestCurrentLocation() {
         locationRequestID = UUID()
         isRequestingLocation = true
-        manager.startUpdatingLocation()
         manager.requestLocation()
         clearRequestIfLocationDoesNotArrive(requestID: locationRequestID)
     }
