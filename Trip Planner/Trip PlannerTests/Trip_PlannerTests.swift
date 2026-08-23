@@ -1641,6 +1641,21 @@ struct TripPlannerFoundationTests {
         #expect(summary.highlight != "Ready for an on-device generated draft.")
     }
 
+    @MainActor
+    @Test("Dashboard sections collapse correctly for users with only open trips", .bug("https://github.com/heathdj/TripPlanner/issues/77"))
+    func dashboardSectionsCollapseForOpenTripsOnly() {
+        let open1 = trip(title: "Open A", startDay: 1, endDay: 8, status: .open)
+        let open2 = trip(title: "Open B", startDay: 5, endDay: 12, status: .open)
+
+        let groups = TripStore.groupedTrips([open1, open2], userLocation: nil, nearYouDistanceKilometers: 100)
+
+        #expect(groups.activeTrips.isEmpty)
+        #expect(groups.nearbyTrips.isEmpty)
+        #expect(groups.plannedTrips.isEmpty)
+        #expect(groups.openTrips.count == 2)
+        #expect(groups.closedTrips.isEmpty)
+    }
+
     @Test("First-run guide flag persists correctly through UserDefaults", .bug("https://github.com/heathdj/TripPlanner/issues/76"))
     func firstRunGuideFlagPersistsThroughUserDefaults() {
         let key = "didShowFirstRunGuide"
