@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #94 — New Trips Missing Coordinates — Never Appear in Near You
+
+**What changed:** Trips created via `NewTripView` had no latitude/longitude stored. `DestinationSuggestionService` uses `MKLocalSearchCompleter` which returns text completions only — no coordinates. `selectSuggestion` set the destination text but never resolved or stored a coordinate, so `createTrip()` always passed `latitude: nil, longitude: nil`. `TripStore.distanceMeters` returns `nil` for trips without coordinates, permanently excluding them from Near You. Fix: added `resolveCoordinate(for:)` to `DestinationSuggestionService` — fires a follow-up `MKLocalSearch` when a suggestion is selected. `NewTripView` stores the result in `@State private var destinationCoordinate`, clears it on manual text edits, and passes it to `Trip` at creation time.
+
+**Tests added:** `tripsRequireCoordinatesToAppearInNearYou` verifies that two trips at the same destination — one with coordinates, one without — produce different grouping results.
+
 ### 2026-08-23: Issue #77 — Collapse Empty Dashboard Sections
 
 **What changed:** The dashboard unconditionally rendered all five sections (Active Trips, Near You, Planned Trips, Open Trips, Closed Trips), showing placeholder empty-state messages even when irrelevant. A user with only open trips saw four empty sections with no content. Applied conditional rendering: Active Trips shows only when `activeTrips.isEmpty == false` (the `ActiveTripShortcut` banner already handles re-entry); Near You shows only when `locationService.canUseLocation || nearbyTrips.isEmpty == false`; Planned Trips shows only when `plannedTrips.isEmpty == false`; Open Trips always shows (primary CTA); Closed Trips shows only when `closedTrips.isEmpty == false`.
