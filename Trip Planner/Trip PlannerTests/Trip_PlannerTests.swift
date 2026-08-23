@@ -1578,6 +1578,14 @@ struct TripPlannerFoundationTests {
     }
 
     @MainActor
+    @Test("App info provider defaults use correct contact email", .bug("https://github.com/heathdj/TripPlanner/issues/70"))
+    func appInfoProviderDefaultsUseCorrectContactEmail() {
+        let provider = BundleAppInfoProvider()
+        #expect(provider.appInfo.contactEmail == "dave@bald-traveler.com")
+        #expect(provider.appInfo.privacyURL.absoluteString.isEmpty == false)
+    }
+
+    @MainActor
     @Test("App icon options expose primary and alternate icons", .bug("https://github.com/heathdj/TripPlanner/issues/36"))
     func appIconOptionsExposeConfiguredChoices() {
         let options = AppIconOption.all

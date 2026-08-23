@@ -23,7 +23,7 @@ struct BundleAppInfoProvider: AppInfoProviding {
 
     init(
         bundle: Bundle = .main,
-        contactEmail: String = "support@baldtraveler.com",
+        contactEmail: String = "dave@bald-traveler.com",
         privacyURL: URL = URL(string: "https://baldtraveler.com/privacy") ?? URL(filePath: "/privacy")
     ) {
         self.bundle = bundle
