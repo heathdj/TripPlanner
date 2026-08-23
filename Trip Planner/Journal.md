@@ -257,6 +257,12 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 ## Dev Log
 
+### 2026-08-23: Issue #77 — Collapse Empty Dashboard Sections
+
+**What changed:** The dashboard unconditionally rendered all five sections (Active Trips, Near You, Planned Trips, Open Trips, Closed Trips), showing placeholder empty-state messages even when irrelevant. A user with only open trips saw four empty sections with no content. Applied conditional rendering: Active Trips shows only when `activeTrips.isEmpty == false` (the `ActiveTripShortcut` banner already handles re-entry); Near You shows only when `locationService.canUseLocation || nearbyTrips.isEmpty == false`; Planned Trips shows only when `plannedTrips.isEmpty == false`; Open Trips always shows (primary CTA); Closed Trips shows only when `closedTrips.isEmpty == false`.
+
+**Tests added:** `dashboardSectionsCollapseForOpenTripsOnly` verifies that a user with only open trips produces empty active, nearby, planned, and closed groups — confirming the grouping logic that drives section visibility.
+
 ### 2026-08-23: Issue #76 — First-Run Welcome Guide
 
 **What changed:** New users opened the app to an empty dashboard with no explanation of the lifecycle model, the Open/Planned/Active/Closed distinction, or the Apple Intelligence requirement for AI-drafted itineraries. Added a `WelcomeGuideView` sheet that appears exactly once on first launch, presenting three concise feature rows: Open trips, setting exact dates to move to Planned, and on-device AI generation. The sheet is gated by `@AppStorage("didShowFirstRunGuide")` — set to `true` on dismiss. The guide is suppressed during UI test runs (`TRIP_PLANNER_UI_TEST_SCENARIO` env var present) so existing test scenarios are unaffected.

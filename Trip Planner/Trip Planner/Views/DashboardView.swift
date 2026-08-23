@@ -86,40 +86,46 @@ struct DashboardView: View {
                                 )
                             }
 
-                            TripSection(
-                                title: "Active Trips",
-                                emptyTitle: "No active trips",
-                                emptySystemImage: "play.slash",
-                                emptyMessage: "Trips you start will appear here while they are underway.",
-                                trips: activeTrips,
-                                columns: columns,
-                                selectTrip: selectTrip,
-                                requestActivation: requestActivation
-                            )
+                            if activeTrips.isEmpty == false {
+                                TripSection(
+                                    title: "Active Trips",
+                                    emptyTitle: "No active trips",
+                                    emptySystemImage: "play.slash",
+                                    emptyMessage: "Trips you start will appear here while they are underway.",
+                                    trips: activeTrips,
+                                    columns: columns,
+                                    selectTrip: selectTrip,
+                                    requestActivation: requestActivation
+                                )
+                            }
 
-                            NearYouSection(
-                                nearbyTrips: tripGroups.nearbyTrips,
-                                distanceUnit: distanceUnit,
-                                authorizationStatus: locationService.authorizationStatus,
-                                hasCurrentLocation: locationService.currentLocation != nil,
-                                isRequestingLocation: locationService.isRequestingLocation,
-                                errorMessage: locationService.errorMessage,
-                                selectTrip: selectTrip,
-                                requestActivation: requestActivation,
-                                requestLocation: locationService.requestLocationAccess,
-                                openSystemSettings: openSystemSettings
-                            )
+                            if locationService.canUseLocation || tripGroups.nearbyTrips.isEmpty == false {
+                                NearYouSection(
+                                    nearbyTrips: tripGroups.nearbyTrips,
+                                    distanceUnit: distanceUnit,
+                                    authorizationStatus: locationService.authorizationStatus,
+                                    hasCurrentLocation: locationService.currentLocation != nil,
+                                    isRequestingLocation: locationService.isRequestingLocation,
+                                    errorMessage: locationService.errorMessage,
+                                    selectTrip: selectTrip,
+                                    requestActivation: requestActivation,
+                                    requestLocation: locationService.requestLocationAccess,
+                                    openSystemSettings: openSystemSettings
+                                )
+                            }
 
-                            TripSection(
-                                title: "Planned Trips",
-                                emptyTitle: "No planned trips",
-                                emptySystemImage: "calendar.badge.clock",
-                                emptyMessage: "Trips with exact dates will appear here before they start.",
-                                trips: plannedTrips,
-                                columns: columns,
-                                selectTrip: selectTrip,
-                                requestActivation: requestActivation
-                            )
+                            if plannedTrips.isEmpty == false {
+                                TripSection(
+                                    title: "Planned Trips",
+                                    emptyTitle: "No planned trips",
+                                    emptySystemImage: "calendar.badge.clock",
+                                    emptyMessage: "Trips with exact dates will appear here before they start.",
+                                    trips: plannedTrips,
+                                    columns: columns,
+                                    selectTrip: selectTrip,
+                                    requestActivation: requestActivation
+                                )
+                            }
 
                             TripSection(
                                 title: "Open Trips",
@@ -132,16 +138,18 @@ struct DashboardView: View {
                                 requestActivation: requestActivation
                             )
 
-                            TripSection(
-                                title: "Closed Trips",
-                                emptyTitle: "No closed trips",
-                                emptySystemImage: "checkmark.circle",
-                                emptyMessage: "Completed and cancelled trips will appear here for reference.",
-                                trips: closedTrips,
-                                columns: columns,
-                                selectTrip: selectTrip,
-                                requestActivation: requestActivation
-                            )
+                            if closedTrips.isEmpty == false {
+                                TripSection(
+                                    title: "Closed Trips",
+                                    emptyTitle: "No closed trips",
+                                    emptySystemImage: "checkmark.circle",
+                                    emptyMessage: "Completed and cancelled trips will appear here for reference.",
+                                    trips: closedTrips,
+                                    columns: columns,
+                                    selectTrip: selectTrip,
+                                    requestActivation: requestActivation
+                                )
+                            }
                         }
                     }
                     .padding()
