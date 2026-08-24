@@ -366,6 +366,24 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 **Tests added:** `dateDisplayStringsUseLocaleIntervalSeparator` — creates a trip, asserts neither `windowDisplayString` nor `exactDateDisplayString` contain a raw hyphen character, and confirms both return non-empty, non-"Flexible" strings.
 
+### 2026-08-23: Issue #81 — Split TripDetailView.swift into Focused Sub-Files
+
+**Problem:** `TripDetailView.swift` had grown to 2068 lines containing the root view, hero, facts grid, lifecycle controls, saved plan section, AI draft section, itinerary display, edit sheets, and all associated helper types. Any feature touching itinerary display, lifecycle, or plan generation required navigating the entire file, and parallel changes on the same feature produced merge conflicts in the same file.
+
+**Fix:** Split the file along its natural component boundaries into six focused files under the same `Views/` folder. No behavior changed — pure structural refactor.
+
+| File | Contents |
+|------|----------|
+| `TripDetailView.swift` | Root `TripDetailView` struct and its private methods (~280 lines) |
+| `TripDetailHero.swift` | `DetailHero`, `TripFactsGrid`, `TripFact` |
+| `TripDetailLifecycleSection.swift` | `LifecycleSection`, `LifecycleConfirmation` |
+| `TripDetailSavedPlanSection.swift` | `SavedPlanSection` |
+| `TripDetailGeneratedPlanSection.swift` | `GeneratedPlanSection`, `InterestSummary`, `GeneratedDraftPreview`, `GeneratedDraftItemRow` |
+| `TripDetailItinerarySection.swift` | `ItinerarySection`, `ItineraryItemRow`, `CompletionAction`, `PlaceDetailsGrid`, `ItineraryItem.displayHoursWithTimeZone` |
+| `TripDetailEditSheets.swift` | `EditableTripPlan`, `EditableItineraryItem`, `EditableItineraryItemSection`, `ItineraryItemEditSheet`, `GeneratedPlanReviewSheet` |
+
+**Visibility changes:** Types that needed to cross file boundaries had `private` removed to become module-internal (`internal`). Types that are only used within their new file kept `private`. `EditableItineraryItemSection`, helper row types, and `LifecycleConfirmation` all stayed private within their respective files.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.
