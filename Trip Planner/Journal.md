@@ -358,6 +358,14 @@ The dashboard now greets that empty store with `ContentUnavailableView`, which i
 
 **Sites changed:** `discardGeneratedTrip()`, `refreshPlaceDetails()`, and `updateItineraryItemCompletionState()` in `TripDetailView`; `saveGeneratedTrip()`, `normalizeMigratedLifecycles()`, and `deleteTrip(byID:)` in `DashboardView`.
 
+### 2026-08-23: Issue #82 — Window Date Display String Uses Raw Dash with No Spacing
+
+**Problem:** `windowDisplayString` and `exactDateDisplayString` on `Trip` concatenated two `.abbreviated` date strings with a bare hyphen (`-`) and no spaces, producing output like `"Jan 1, 2026-Jan 15, 2026"`. This is typographically incorrect for a date range and hard to scan, especially when month names are long.
+
+**Fix:** Replaced both string-interpolation constructions with `DateIntervalFormatter`. A single shared `private static let dateIntervalFormatter` instance (`.dateStyle = .medium`, `.timeStyle = .none`) is reused across calls. `DateIntervalFormatter` automatically inserts the locale-appropriate separator, elides the year when both dates share the same year, and adapts output for the user's region — all behaviors that manual string building cannot match without significant custom logic.
+
+**Tests added:** `dateDisplayStringsUseLocaleIntervalSeparator` — creates a trip, asserts neither `windowDisplayString` nor `exactDateDisplayString` contain a raw hyphen character, and confirms both return non-empty, non-"Flexible" strings.
+
 ## Engineer's Wisdom
 
 Start with the smallest honest architecture. The app does not need a maze of folders before it has real behavior, but it does need clear boundaries once features arrive.
