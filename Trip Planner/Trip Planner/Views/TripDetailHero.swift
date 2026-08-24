@@ -87,19 +87,22 @@ struct TripFactsGrid: View {
     let distanceSummary: String?
 
     private var facts: [TripFact] {
-        var values = [
-            TripFact(title: "Travel window", value: trip.windowDisplayString, systemImage: "calendar"),
-            TripFact(title: "Exact dates", value: trip.exactDateDisplayString, systemImage: "calendar.badge.checkmark"),
-            TripFact(title: "Trip duration", value: trip.durationDisplayString, systemImage: "clock"),
-            TripFact(title: "Travelers", value: trip.travelerDisplayString, systemImage: "person.2.fill"),
-            TripFact(title: "Starts", value: trip.startDateDisplayString, systemImage: "arrow.triangle.branch")
-        ]
+        var values: [TripFact] = []
 
         if let distanceSummary {
-            values.insert(
-                TripFact(title: "Nearby distance", value: distanceSummary, systemImage: "location.fill"),
-                at: 0
-            )
+            values.append(TripFact(title: "Nearby distance", value: distanceSummary, systemImage: "location.fill"))
+        }
+
+        switch trip.status {
+        case .open:
+            values.append(TripFact(title: "Travel window", value: trip.windowDisplayString, systemImage: "calendar"))
+            values.append(TripFact(title: "Trip duration", value: trip.durationDisplayString, systemImage: "clock"))
+            values.append(TripFact(title: "Travelers", value: trip.travelerDisplayString, systemImage: "person.2.fill"))
+            values.append(TripFact(title: "Starts", value: trip.startDateDisplayString, systemImage: "arrow.triangle.branch"))
+        case .planned, .active, .closed:
+            values.append(TripFact(title: "Trip dates", value: trip.exactDateDisplayString, systemImage: "calendar.badge.checkmark"))
+            values.append(TripFact(title: "Trip duration", value: trip.durationDisplayString, systemImage: "clock"))
+            values.append(TripFact(title: "Travelers", value: trip.travelerDisplayString, systemImage: "person.2.fill"))
         }
 
         return values

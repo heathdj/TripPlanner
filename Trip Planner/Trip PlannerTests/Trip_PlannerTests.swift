@@ -421,7 +421,8 @@ struct TripPlannerFoundationTests {
         #expect(trip.exactStartDate == localDate(year: 2026, month: 5, day: 3))
         #expect(exactEndDate == localDate(year: 2026, month: 5, day: 4))
         #expect(trip.exactEndDate == localDate(year: 2026, month: 5, day: 4))
-        #expect(trip.summary().startDateSummary == trip.exactDateDisplayString)
+        #expect(trip.summary().dateRange == trip.exactDateDisplayString)
+        #expect(trip.summary().startDateSummary.isEmpty)
     }
 
     @MainActor

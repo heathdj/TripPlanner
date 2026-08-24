@@ -914,10 +914,11 @@ private struct TripCardButton: View {
     }
 
     private var accessibilityLabel: String {
-        [
+        let dateString = trip.status == .open ? trip.windowDisplayString : trip.exactDateDisplayString
+        return [
             trip.title,
             trip.location,
-            trip.windowDisplayString,
+            dateString,
             trip.durationDisplayString,
             trip.travelerDisplayString,
             trip.progressAccessibilityValue,
@@ -969,7 +970,9 @@ private struct TripSummaryCard: View {
                     Label(trip.dateRange, systemImage: "calendar")
                     Label(trip.durationSummary, systemImage: "clock")
                     Label(trip.travelerSummary, systemImage: "person.2.fill")
-                    Label(trip.startDateSummary, systemImage: "arrow.triangle.branch")
+                    if trip.startDateSummary.isEmpty == false {
+                        Label(trip.startDateSummary, systemImage: "arrow.triangle.branch")
+                    }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)

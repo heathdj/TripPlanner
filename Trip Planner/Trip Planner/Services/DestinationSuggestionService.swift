@@ -153,7 +153,9 @@ final class ActivityPlaceSearchService: NSObject {
 
         if let searchRegion {
             completer.region = searchRegion
-            completer.regionPriority = .required
+            // .default biases completions toward the region without silently dropping results
+            // that fall just outside the bounding box; .required is enforced on the resolved search instead
+            completer.regionPriority = .default
         }
     }
 
