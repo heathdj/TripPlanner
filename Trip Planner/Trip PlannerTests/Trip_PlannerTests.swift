@@ -1852,6 +1852,21 @@ struct TripPlannerFoundationTests {
         Calendar.current.date(from: DateComponents(year: year, month: month, day: day)) ?? .now
     }
 
+    @MainActor
+    @Test("Window and exact date display strings use locale separator, not raw hyphen", .bug("https://github.com/heathdj/TripPlanner/issues/82"))
+    func dateDisplayStringsUseLocaleIntervalSeparator() throws {
+        let sameYearTrip = trip(title: "Same year", startDay: 1, endDay: 10, status: .open)
+        let windowString = sameYearTrip.windowDisplayString
+        #expect(windowString.contains("-") == false, "windowDisplayString should not contain a raw hyphen")
+        #expect(windowString.isEmpty == false)
+
+        try TripLifecycleService.setExactStartDate(localDate(year: 2026, month: 5, day: 1), for: sameYearTrip)
+        let exactString = sameYearTrip.exactDateDisplayString
+        #expect(exactString.contains("-") == false, "exactDateDisplayString should not contain a raw hyphen")
+        #expect(exactString.isEmpty == false)
+        #expect(exactString != "Flexible")
+    }
+
     private func makeContainer(at storeURL: URL) throws -> ModelContainer {
         let schema = Schema([
             Trip.self,

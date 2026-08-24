@@ -69,6 +69,13 @@ final class Trip {
         self.updatedAt = updatedAt
     }
 
+    private static let dateIntervalFormatter: DateIntervalFormatter = {
+        let f = DateIntervalFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .none
+        return f
+    }()
+
     var windowLengthDays: Int {
         Self.dayCount(from: windowStartDate, through: windowEndDate)
     }
@@ -78,7 +85,7 @@ final class Trip {
     }
 
     var windowDisplayString: String {
-        "\(windowStartDate.formatted(date: .abbreviated, time: .omitted))-\(windowEndDate.formatted(date: .abbreviated, time: .omitted))"
+        Trip.dateIntervalFormatter.string(from: windowStartDate, to: windowEndDate)
     }
 
     var durationDisplayString: String {
@@ -101,7 +108,7 @@ final class Trip {
             return "Flexible"
         }
 
-        return "\(exactStartDate.formatted(date: .abbreviated, time: .omitted))-\(exactEndDate.formatted(date: .abbreviated, time: .omitted))"
+        return Trip.dateIntervalFormatter.string(from: exactStartDate, to: exactEndDate)
     }
 
     var closedOutcomeDisplayString: String? {
